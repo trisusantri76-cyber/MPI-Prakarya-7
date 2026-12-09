@@ -1,0 +1,2753 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Petualangan Olah Buah - MPI Prakarya SMP Kelas VII</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-body: 'Nunito', sans-serif;
+      --font-heading: 'Poppins', sans-serif;
+    }
+    body {
+      font-family: var(--font-body);
+      background: linear-gradient(135deg, #f0fdf4 0%, #fefce8 50%, #fff7ed 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, h4, .font-heading {
+      font-family: var(--font-heading);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(3deg); }
+    }
+    @keyframes pulsePop {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes spinBlender {
+      0% { transform: rotate(0deg); }
+      25% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+      75% { transform: rotate(-4deg); }
+      100% { transform: rotate(0deg); }
+    }
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+    .animate-pop {
+      animation: pulsePop 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .animate-blend {
+      animation: spinBlender 0.25s linear infinite;
+    }
+    .card-3d {
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 6px 0 rgba(0,0,0,0.08), 0 12px 20px -5px rgba(0,0,0,0.08);
+    }
+    .card-3d:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 0 rgba(0,0,0,0.1), 0 18px 25px -5px rgba(0,0,0,0.12);
+    }
+    .card-3d:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(0,0,0,0.08);
+    }
+    .btn-3d {
+      transition: all 0.15s ease;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.18);
+    }
+    .btn-3d:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.18);
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #fef9c3; }
+    ::-webkit-scrollbar-thumb { background: #22c55e; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #16a34a; }
+
+    /* Print Styles for LKPD */
+    @media print {
+      body { background: white !important; }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      .print-container {
+        box-shadow: none !important;
+        border: 1px solid #ccc !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      input, textarea, select {
+        border: 1px solid #999 !important;
+        background: #fff !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-800 selection:bg-amber-200 selection:text-emerald-900">
+
+  <!-- TOP NAVIGATION & AUDIO BAR (Hidden on Splash Screen) -->
+  <header id="topBar" class="hidden sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-4 border-emerald-400 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand & Back to Menu -->
+      <div class="flex items-center gap-2.5">
+        <button onclick="navigateTo('menu')" class="btn-3d flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-3.5 py-2 rounded-2xl text-sm sm:text-base">
+          <span>🏠</span>
+          <span class="hidden sm:inline">Menu Utama</span>
+        </button>
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🍍</span>
+          <div>
+            <h1 class="font-heading font-extrabold text-sm sm:text-lg text-emerald-800 leading-tight">PETUALANGAN OLAH BUAH</h1>
+            <p class="text-[11px] sm:text-xs text-amber-700 font-semibold">Prakarya Kelas VII • Fase D</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Global Audio & TTS Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <!-- BGM Toggle -->
+        <button id="bgmToggleBtn" onclick="toggleBGM()" title="Musik Latar" class="btn-3d flex items-center gap-1 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-bold px-2.5 py-1.5 rounded-xl text-xs sm:text-sm">
+          <span id="bgmIcon">🔇</span>
+          <span class="hidden md:inline" id="bgmLabel">Musik: Mati</span>
+        </button>
+
+        <!-- SFX Toggle -->
+        <button id="sfxToggleBtn" onclick="toggleSFX()" title="Efek Suara" class="btn-3d flex items-center gap-1 bg-orange-100 hover:bg-orange-200 text-orange-900 border border-orange-300 font-bold px-2.5 py-1.5 rounded-xl text-xs sm:text-sm">
+          <span id="sfxIcon">🔔</span>
+          <span class="hidden md:inline" id="sfxLabel">Efek: Aktif</span>
+        </button>
+
+        <!-- Voice Settings Modal Trigger -->
+        <button onclick="openVoiceSettings()" title="Pengaturan Suara Narator" class="btn-3d flex items-center gap-1 bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 font-bold px-2.5 py-1.5 rounded-xl text-xs sm:text-sm">
+          <span>⚙️</span>
+          <span class="hidden sm:inline">Suara</span>
+        </button>
+
+        <!-- Progress Badge -->
+        <button onclick="navigateTo('penghargaan')" class="btn-3d flex items-center gap-1.5 bg-gradient-to-r from-yellow-400 to-amber-500 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs sm:text-sm">
+          <span>🏆</span>
+          <span id="badgeCountHeader">0/5</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- FLOATING NARRATOR PLAYER BAR (Appears when TTS is speaking or has active script) -->
+  <div id="narratorBar" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-2xl bg-emerald-900/95 text-white backdrop-blur-md border-2 border-amber-400 rounded-2xl shadow-2xl px-4 py-2.5 no-print animate-pop">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 overflow-hidden">
+        <span id="narratorAvatar" class="text-2xl flex-shrink-0 animate-bounce">👩‍🏫</span>
+        <div class="truncate">
+          <p class="text-[11px] uppercase tracking-wider text-amber-300 font-bold">Narasi Suara Bu Tri</p>
+          <p id="narratorStatusText" class="text-xs sm:text-sm text-emerald-50 truncate">Siap membacakan materi...</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 flex-shrink-0">
+        <button onclick="replaySpeech()" title="Ulangi Suara" class="p-2 bg-emerald-700 hover:bg-emerald-600 rounded-xl text-xs font-bold">🔄</button>
+        <button id="pauseResumeBtn" onclick="togglePauseSpeech()" title="Jeda / Lanjutkan" class="p-2 bg-amber-500 hover:bg-amber-600 text-slate-900 rounded-xl text-xs font-bold">⏸️</button>
+        <button onclick="stopSpeech()" title="Hentikan Suara" class="p-2 bg-rose-500 hover:bg-rose-600 rounded-xl text-xs font-bold">⏹️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST / MESSAGE NOTIFICATION BOX (Replaces alert()) -->
+  <div id="toastBox" class="hidden fixed top-20 right-4 z-50 max-w-sm bg-white border-l-8 border-emerald-500 rounded-2xl shadow-2xl p-4 animate-pop no-print">
+    <div class="flex items-start gap-3">
+      <span id="toastIcon" class="text-2xl">🎉</span>
+      <div class="flex-1">
+        <h4 id="toastTitle" class="font-bold text-slate-800 text-sm">Pemberitahuan</h4>
+        <p id="toastMessage" class="text-xs text-slate-600 mt-0.5">Pesan berhasil diproses.</p>
+      </div>
+      <button onclick="hideToast()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+    </div>
+  </div>
+
+  <!-- VOICE SETTINGS MODAL -->
+  <div id="voiceModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 border-4 border-emerald-400 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-heading font-extrabold text-xl text-emerald-800 flex items-center gap-2">
+          <span>🎙️</span> Pengaturan Suara Narasi
+        </h3>
+        <button onclick="closeVoiceSettings()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+      </div>
+      <div class="space-y-4 text-sm">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Pilih Suara Perangkat:</label>
+          <select id="voiceSelect" class="w-full p-2.5 rounded-xl border-2 border-emerald-200 bg-emerald-50/50 focus:outline-none focus:border-emerald-500"></select>
+          <p class="text-xs text-slate-500 mt-1">Otomatis memprioritaskan suara Bahasa Indonesia (id-ID).</p>
+        </div>
+        <div>
+          <label class="flex justify-between font-bold text-slate-700 mb-1">
+            <span>Kecepatan Bicara:</span>
+            <span id="rateVal" class="text-emerald-600">1.0x</span>
+          </label>
+          <input id="voiceRate" type="range" min="0.7" max="1.4" step="0.1" value="1.0" oninput="document.getElementById('rateVal').textContent=this.value+'x'" class="w-full accent-emerald-500">
+        </div>
+        <div>
+          <label class="flex justify-between font-bold text-slate-700 mb-1">
+            <span>Nada Suara (Pitch):</span>
+            <span id="pitchVal" class="text-emerald-600">1.05</span>
+          </label>
+          <input id="voicePitch" type="range" min="0.8" max="1.3" step="0.05" value="1.05" oninput="document.getElementById('pitchVal').textContent=this.value" class="w-full accent-emerald-500">
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button onclick="testVoice()" class="btn-3d flex-1 bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold py-2.5 rounded-xl">🔊 Tes Suara</button>
+          <button onclick="closeVoiceSettings()" class="btn-3d flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2.5 rounded-xl">Simpan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION CONTAINER -->
+  <main id="appContainer" class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-24">
+
+    <!-- ==================== 0. HALAMAN PEMBUKA (SPLASH SCREEN) ==================== -->
+    <section id="view-splash" class="min-h-[88vh] flex flex-col justify-center items-center text-center py-6 animate-pop">
+      <div class="w-full max-w-4xl bg-white/90 backdrop-blur-md rounded-[2.5rem] border-4 border-emerald-400 shadow-2xl p-6 sm:p-10 relative overflow-hidden">
+        <!-- Decorative Top Badges -->
+        <div class="flex flex-wrap justify-center gap-2 mb-4">
+          <span class="bg-emerald-100 text-emerald-800 border border-emerald-300 px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold">
+            📚 Mata Pelajaran: Prakarya
+          </span>
+          <span class="bg-amber-100 text-amber-800 border border-amber-300 px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold">
+            🎓 SMP Kelas VII • Fase D
+          </span>
+        </div>
+
+        <!-- Custom SVG Fruit World Banner Illustration -->
+        <div class="max-w-lg mx-auto my-3 animate-float">
+          <svg viewBox="0 0 520 210" class="w-full h-auto drop-shadow-md" xmlns="http://www.w3.org/2000/svg">
+            <!-- Soft Sunshine Circle -->
+            <circle cx="260" cy="115" r="92" fill="#FEF08A" opacity="0.75"/>
+            <circle cx="260" cy="115" r="70" fill="#FDE047" opacity="0.5"/>
+            <!-- Leaves & Vines -->
+            <path d="M120,165 Q260,195 400,165" stroke="#22C55E" stroke-width="10" stroke-linecap="round" fill="none"/>
+            <ellipse cx="145" cy="168" rx="18" ry="8" transform="rotate(-20 145 168)" fill="#16A34A"/>
+            <ellipse cx="375" cy="168" rx="18" ry="8" transform="rotate(20 375 168)" fill="#16A34A"/>
+
+            <!-- Pineapple (Center Left) -->
+            <g transform="translate(155, 45)">
+              <path d="M35,35 L20,5 L35,20 L45,0 L55,20 L70,5 L55,35 Z" fill="#16A34A"/>
+              <ellipse cx="45" cy="75" rx="34" ry="44" fill="#F59E0B"/>
+              <path d="M22,55 L68,95 M68,55 L22,95 M16,75 L74,75 M45,35 L45,115" stroke="#D97706" stroke-width="3" opacity="0.6"/>
+              <!-- Cute Eyes -->
+              <circle cx="35" cy="72" r="4" fill="#1E293B"/>
+              <circle cx="55" cy="72" r="4" fill="#1E293B"/>
+              <path d="M40,82 Q45,88 50,82" stroke="#1E293B" stroke-width="3" stroke-linecap="round" fill="none"/>
+            </g>
+
+            <!-- Watermelon Slice (Center Right) -->
+            <g transform="translate(265, 65)">
+              <path d="M10,45 A55,55 0 0,0 110,45 Z" fill="#16A34A"/>
+              <path d="M18,45 A47,47 0 0,0 102,45 Z" fill="#ECFCCB"/>
+              <path d="M23,45 A42,42 0 0,0 97,45 Z" fill="#F43F5E"/>
+              <circle cx="45" cy="58" r="2.5" fill="#1E293B"/>
+              <circle cx="60" cy="68" r="2.5" fill="#1E293B"/>
+              <circle cx="75" cy="58" r="2.5" fill="#1E293B"/>
+              <circle cx="52" cy="52" r="3" fill="#1E293B"/>
+              <circle cx="68" cy="52" r="3" fill="#1E293B"/>
+              <path d="M56,60 Q60,65 64,60" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            </g>
+
+            <!-- Orange (Left) -->
+            <g transform="translate(75, 85)">
+              <circle cx="40" cy="45" r="34" fill="#FB923C"/>
+              <ellipse cx="48" cy="12" rx="12" ry="6" transform="rotate(-25 48 12)" fill="#22C55E"/>
+              <circle cx="32" cy="42" r="3.5" fill="#1E293B"/>
+              <circle cx="48" cy="42" r="3.5" fill="#1E293B"/>
+              <path d="M36,51 Q40,56 44,51" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            </g>
+
+            <!-- Dragon Fruit / Pitaya (Right) -->
+            <g transform="translate(365, 80)">
+              <ellipse cx="40" cy="48" rx="30" ry="38" fill="#DB2777"/>
+              <path d="M12,35 Q2,25 16,25 M68,35 Q78,25 64,25 M12,60 Q2,52 15,50 M68,60 Q78,52 65,50 M40,12 Q40,0 48,12" stroke="#22C55E" stroke-width="5" stroke-linecap="round" fill="none"/>
+              <circle cx="32" cy="46" r="3.5" fill="#1E293B"/>
+              <circle cx="48" cy="46" r="3.5" fill="#1E293B"/>
+              <path d="M36,55 Q40,60 44,55" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Main Title -->
+        <h1 class="font-heading font-black text-3xl sm:text-5xl md:text-6xl text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-amber-500 to-orange-600 tracking-tight mb-2">
+          PETUALANGAN OLAH BUAH
+        </h1>
+        <p class="text-base sm:text-xl font-bold text-slate-700 max-w-2xl mx-auto mb-5">
+          Pengolahan Bahan Pangan dan Nonpangan dari Buah
+        </p>
+
+        <!-- Greeting Box with Audio Controls -->
+        <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 max-w-2xl mx-auto mb-6 text-left sm:text-center">
+          <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+            "Halo Sahabat Prakarya! Selamat datang di <strong class="text-emerald-700">Petualangan Olah Buah</strong>. Yuk, kita jelajahi kekayaan buah-buahan Indonesia dan belajar mengolahnya menjadi produk pangan lezat maupun produk nonpangan yang ramah lingkungan!"
+          </p>
+          <div class="mt-3 flex flex-wrap justify-center gap-2">
+            <button onclick="playSplashGreeting()" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5">
+              <span>🔊</span> Dengarkan Sapaan
+            </button>
+            <button id="splashBgmBtn" onclick="toggleBGM()" class="btn-3d bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-4 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5">
+              <span>🎵</span> Musik Latar: Mati
+            </button>
+          </div>
+        </div>
+
+        <!-- Primary CTA -->
+        <button onclick="startLearning()" class="btn-3d bg-gradient-to-r from-emerald-500 via-green-500 to-amber-500 hover:from-emerald-600 hover:to-amber-600 text-white font-heading font-extrabold text-lg sm:text-2xl px-8 sm:px-12 py-4 rounded-2xl shadow-xl inline-flex items-center gap-3 transform hover:scale-105 transition">
+          <span>🚀</span>
+          <span>MULAI BELAJAR</span>
+        </button>
+
+        <!-- Developer Identity Footer -->
+        <div class="mt-8 pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-6 text-xs sm:text-sm text-slate-600 font-semibold">
+          <span>👩‍🏫 Pengembang: <strong class="text-emerald-800">Tri Susan Prihartati, S.Pi.</strong></span>
+          <span class="hidden sm:inline">•</span>
+          <span>🏫 <strong class="text-orange-700">SMPN Satu Atap 3 Kalianda</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 1. MENU UTAMA ==================== -->
+    <section id="view-menu" class="hidden animate-pop">
+      <!-- Welcome Banner -->
+      <div class="bg-gradient-to-r from-emerald-600 via-green-500 to-amber-500 rounded-3xl p-5 sm:p-7 text-white shadow-lg mb-6 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div>
+          <span class="inline-block bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold mb-2">Kurikulum Merdeka • Fase D</span>
+          <h2 class="font-heading font-extrabold text-2xl sm:text-3xl">Peta Petualangan Olah Buah 🗺️</h2>
+          <p class="text-emerald-50 text-sm sm:text-base mt-1 max-w-2xl">
+            Pilih pos petualangan di bawah ini! Pelajari materinya, coba simulasinya, mainkan gamenya, isi LKPD, dan kumpulkan semua lencana penghargaan.
+          </p>
+        </div>
+        <div class="bg-white/20 backdrop-blur-md rounded-2xl p-3.5 text-center min-w-[160px] border border-white/30">
+          <p class="text-xs font-bold uppercase tracking-wider text-yellow-200">Progres Belajar</p>
+          <p id="menuProgressText" class="font-heading font-black text-2xl sm:text-3xl mt-0.5">0%</p>
+          <div class="w-full bg-black/20 h-2 rounded-full mt-1.5 overflow-hidden">
+            <div id="menuProgressBar" class="bg-yellow-300 h-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Learning Objectives Accordion / Quick Card -->
+      <div class="bg-white rounded-2xl border-2 border-amber-300 p-4 mb-6 shadow-sm">
+        <div class="flex items-center justify-between cursor-pointer" onclick="toggleElement('tpBox')">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">🎯</span>
+            <h3 class="font-heading font-bold text-base sm:text-lg text-emerald-800">Tujuan Pembelajaran (Klik untuk lihat)</h3>
+          </div>
+          <span id="tpArrow" class="font-bold text-amber-600 text-lg">▼</span>
+        </div>
+        <div id="tpBox" class="hidden mt-3 pt-3 border-t border-amber-100 grid grid-cols-1 md:grid-cols-2 gap-2 text-xs sm:text-sm text-slate-700">
+          <div class="flex items-start gap-2"><span class="text-emerald-500 font-bold">1.</span> Mengidentifikasi karakteristik dan potensi buah.</div>
+          <div class="flex items-start gap-2"><span class="text-emerald-500 font-bold">2.</span> Menjelaskan perbedaan pengolahan bahan pangan dan nonpangan dari buah.</div>
+          <div class="flex items-start gap-2"><span class="text-emerald-500 font-bold">3.</span> Mengidentifikasi alat, bahan, dan teknik pengolahan.</div>
+          <div class="flex items-start gap-2"><span class="text-emerald-500 font-bold">4.</span> Menjelaskan tahapan proses pengolahan buah.</div>
+          <div class="flex items-start gap-2"><span class="text-emerald-500 font-bold">5.</span> Merencanakan dan membuat produk sederhana dari buah.</div>
+          <div class="flex items-start gap-2"><span class="text-emerald-500 font-bold">6.</span> Menerapkan prinsip kebersihan, keselamatan, dan kepedulian lingkungan.</div>
+          <div class="flex items-start gap-2 md:col-span-2"><span class="text-emerald-500 font-bold">7.</span> Menyajikan dan mengevaluasi hasil produk pengolahan buah.</div>
+        </div>
+      </div>
+
+      <!-- 8 MAIN MENU CARDS -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <!-- 1. MATERI -->
+        <button onclick="navigateTo('materi')" class="card-3d text-left bg-white rounded-3xl p-5 border-b-8 border-emerald-500 flex flex-col justify-between group">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-3xl flex items-center justify-center mb-4 group-hover:scale-110 transition">📖</div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">Pos 1 • Belajar</span>
+            <h3 class="font-heading font-extrabold text-xl text-slate-800 mt-0.5">MATERI</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1.5">12 bab lengkap tentang buah, produk pangan & nonpangan disertai narasi suara.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-emerald-700">
+            <span id="materiStatusMenu">0/12 Bab Dibaca</span>
+            <span>Buka →</span>
+          </div>
+        </button>
+
+        <!-- 2. SIMULASI -->
+        <button onclick="navigateTo('simulasi')" class="card-3d text-left bg-white rounded-3xl p-5 border-b-8 border-amber-500 flex flex-col justify-between group">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-amber-100 text-3xl flex items-center justify-center mb-4 group-hover:scale-110 transition">🧪</div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-600">Pos 2 • Laboratorium Virtual</span>
+            <h3 class="font-heading font-extrabold text-xl text-slate-800 mt-0.5">SIMULASI</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1.5">Praktik virtual membuat jus buah, selai buah, dan memanfaatkan kulit buah.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-amber-700">
+            <span id="simStatusMenu">0/3 Simulasi Selesai</span>
+            <span>Mainkan →</span>
+          </div>
+        </button>
+
+        <!-- 3. PRAKTIKUM -->
+        <button onclick="navigateTo('praktikum')" class="card-3d text-left bg-white rounded-3xl p-5 border-b-8 border-orange-500 flex flex-col justify-between group">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-orange-100 text-3xl flex items-center justify-center mb-4 group-hover:scale-110 transition">🧑‍🍳</div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-orange-600">Pos 3 • Dapur & Kebun</span>
+            <h3 class="font-heading font-extrabold text-xl text-slate-800 mt-0.5">PRAKTIKUM</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1.5">Panduan nyata membuat salad, jus, selai buah, dan kompos kulit buah.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-orange-700">
+            <span>4 Panduan Praktik</span>
+            <span>Lihat →</span>
+          </div>
+        </button>
+
+        <!-- 4. GAME -->
+        <button onclick="navigateTo('game')" class="card-3d text-left bg-white rounded-3xl p-5 border-b-8 border-lime-500 flex flex-col justify-between group">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-lime-100 text-3xl flex items-center justify-center mb-4 group-hover:scale-110 transition">🎮</div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-lime-600">Pos 4 • Arena Seru</span>
+            <h3 class="font-heading font-extrabold text-xl text-slate-800 mt-0.5">GAME</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1.5">4 mini-game interaktif: kelompok buah, pilih produk, urutan proses, & kuis cepat.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-lime-700">
+            <span id="gameStatusMenu">0/4 Game Selesai</span>
+            <span>Main →</span>
+          </div>
+        </button>
+
+        <!-- 5. LKPD -->
+        <button onclick="navigateTo('lkpd')" class="card-3d text-left bg-white rounded-3xl p-5 border-b-8 border-teal-500 flex flex-col justify-between group">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-teal-100 text-3xl flex items-center justify-center mb-4 group-hover:scale-110 transition">📝</div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-teal-600">Pos 5 • Lembar Kerja</span>
+            <h3 class="font-heading font-extrabold text-xl text-slate-800 mt-0.5">LKPD</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1.5">LKPD digital interaktif yang bisa diisi langsung, disimpan, dan dicetak (PDF).</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-teal-700">
+            <span id="lkpdStatusMenu">Belum Diisi</span>
+            <span>Isi LKPD →</span>
+          </div>
+        </button>
+
+        <!-- 6. EVALUASI -->
+        <button onclick="navigateTo('evaluasi')" class="card-3d text-left bg-white rounded-3xl p-5 border-b-8 border-yellow-500 flex flex-col justify-between group">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-yellow-100 text-3xl flex items-center justify-center mb-4 group-hover:scale-110 transition">🎯</div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-yellow-600">Pos 6 • Tantangan Akhir</span>
+            <h3 class="font-heading font-extrabold text-xl text-slate-800 mt-0.5">EVALUASI</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1.5">20 soal interaktif (Pilihan Ganda, Benar/Salah, Studi Kasus) dengan nilai otomatis.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-yellow-700">
+            <span id="evalStatusMenu">Belum Dikerjakan</span>
+            <span>Mulai Tes →</span>
+          </div>
+        </button>
+
+        <!-- 7. PENGHARGAAN -->
+        <button onclick="navigateTo('penghargaan')" class="card-3d text-left bg-white rounded-3xl p-5 border-b-8 border-rose-500 flex flex-col justify-between group">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-rose-100 text-3xl flex items-center justify-center mb-4 group-hover:scale-110 transition">🏆</div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-rose-600">Pos 7 • Prestasi</span>
+            <h3 class="font-heading font-extrabold text-xl text-slate-800 mt-0.5">PENGHARGAAN</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1.5">Koleksi 5 lencana digital keren dari hasil petualangan belajarmu.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-rose-700">
+            <span id="badgeStatusMenu">0/5 Lencana</span>
+            <span>Lihat →</span>
+          </div>
+        </button>
+
+        <!-- 8. PENGEMBANG -->
+        <button onclick="navigateTo('pengembang')" class="card-3d text-left bg-white rounded-3xl p-5 border-b-8 border-sky-500 flex flex-col justify-between group">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-sky-100 text-3xl flex items-center justify-center mb-4 group-hover:scale-110 transition">👩‍🏫</div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-sky-600">Pos 8 • Profil</span>
+            <h3 class="font-heading font-extrabold text-xl text-slate-800 mt-0.5">PENGEMBANG</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1.5">Informasi penyusun MPI, profil sekolah SMPN Satu Atap 3 Kalianda, & petunjuk.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-sky-700">
+            <span>Tri Susan Prihartati, S.Pi.</span>
+            <span>Profil →</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. MENU MATERI (12 BAB) ==================== -->
+    <section id="view-materi" class="hidden animate-pop">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full">Pos 1 • Materi Pembelajaran</span>
+          <h2 class="font-heading font-extrabold text-2xl sm:text-3xl text-emerald-900 mt-1">Jelajah Ilmu Olah Buah 📖</h2>
+        </div>
+        <button onclick="navigateTo('menu')" class="btn-3d bg-white border-2 border-emerald-400 text-emerald-800 font-bold px-4 py-2 rounded-xl text-sm">
+          ← Kembali ke Menu
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Chapter Sidebar List -->
+        <div class="lg:col-span-4 bg-white rounded-3xl p-4 border-2 border-emerald-200 shadow-sm h-fit">
+          <div class="flex items-center justify-between mb-3 pb-2 border-b border-emerald-100">
+            <h3 class="font-heading font-bold text-emerald-800 text-base">Daftar 12 Bab Materi</h3>
+            <span id="materiProgressBadge" class="text-xs font-extrabold bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full">0/12</span>
+          </div>
+          <div id="materiNavList" class="space-y-1.5 max-h-[60vh] overflow-y-auto pr-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Chapter Content Area -->
+        <div class="lg:col-span-8 bg-white rounded-3xl p-5 sm:p-8 border-2 border-amber-300 shadow-md flex flex-col justify-between">
+          <div>
+            <!-- Top Chapter Header & Audio Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b-2 border-amber-100">
+              <span id="materiChapterNum" class="bg-amber-400 text-slate-900 font-extrabold text-xs sm:text-sm px-3.5 py-1 rounded-full">Bab 1 dari 12</span>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="speakCurrentMateri()" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-3.5 py-1.5 rounded-xl text-xs sm:text-sm flex items-center gap-1.5">
+                  <span>🔊</span> Dengarkan Materi
+                </button>
+                <button onclick="replaySpeech()" class="btn-3d bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-3 py-1.5 rounded-xl text-xs sm:text-sm">
+                  🔄 Ulang
+                </button>
+              </div>
+            </div>
+
+            <!-- Title -->
+            <h3 id="materiTitle" class="font-heading font-extrabold text-xl sm:text-2xl text-emerald-900 mt-4 mb-4"></h3>
+
+            <!-- Visual Illustration Card -->
+            <div id="materiVisual" class="bg-gradient-to-br from-emerald-50 via-yellow-50 to-orange-50 border-2 border-emerald-200 rounded-2xl p-4 sm:p-5 mb-5 flex items-center justify-center">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Structured Explanation -->
+            <div id="materiBody" class="space-y-3 text-slate-700 text-sm sm:text-base leading-relaxed">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Real-world Example Box -->
+            <div class="mt-5 bg-orange-50 border-l-4 border-orange-500 rounded-r-2xl p-4">
+              <h4 class="font-heading font-bold text-orange-800 text-sm flex items-center gap-1.5">
+                <span>💡</span> Contoh Nyata di Sekitar Kita:
+              </h4>
+              <p id="materiExample" class="text-xs sm:text-sm text-slate-700 mt-1"></p>
+            </div>
+          </div>
+
+          <!-- Prev / Next Navigation -->
+          <div class="mt-8 pt-4 border-t-2 border-slate-100 flex items-center justify-between gap-3">
+            <button id="prevMateriBtn" onclick="changeMateri(-1)" class="btn-3d bg-slate-200 hover:bg-slate-300 disabled:opacity-40 text-slate-800 font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-1">
+              <span>⬅️</span> Sebelumnya
+            </button>
+            <button id="nextMateriBtn" onclick="changeMateri(1)" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-5 py-2.5 rounded-xl text-sm flex items-center gap-1">
+              <span>Berikutnya</span> <span>➡️</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. MENU SIMULASI ==================== -->
+    <section id="view-simulasi" class="hidden animate-pop">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <span class="bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full">Pos 2 • Laboratorium Virtual</span>
+          <h2 class="font-heading font-extrabold text-2xl sm:text-3xl text-amber-900 mt-1">Simulasi Pengolahan Buah 🧪</h2>
+        </div>
+        <button onclick="navigateTo('menu')" class="btn-3d bg-white border-2 border-amber-400 text-amber-800 font-bold px-4 py-2 rounded-xl text-sm">
+          ← Kembali ke Menu
+        </button>
+      </div>
+
+      <!-- Simulation Tabs -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+        <button onclick="switchSimTab(1)" id="simTab1" class="btn-3d p-4 rounded-2xl font-heading font-bold text-left bg-emerald-500 text-white border-2 border-emerald-600">
+          <div class="text-2xl mb-1">🥤</div>
+          <div class="text-sm sm:text-base">Simulasi 1: Membuat Jus Buah</div>
+          <div id="sim1Badge" class="text-xs opacity-90 mt-0.5">Status: Belum Selesai</div>
+        </button>
+        <button onclick="switchSimTab(2)" id="simTab2" class="btn-3d p-4 rounded-2xl font-heading font-bold text-left bg-white text-slate-700 border-2 border-amber-200">
+          <div class="text-2xl mb-1">🍓</div>
+          <div class="text-sm sm:text-base">Simulasi 2: Membuat Selai Buah</div>
+          <div id="sim2Badge" class="text-xs text-slate-500 mt-0.5">Status: Belum Selesai</div>
+        </button>
+        <button onclick="switchSimTab(3)" id="simTab3" class="btn-3d p-4 rounded-2xl font-heading font-bold text-left bg-white text-slate-700 border-2 border-amber-200">
+          <div class="text-2xl mb-1">♻️</div>
+          <div class="text-sm sm:text-base">Simulasi 3: Olah Kulit Buah</div>
+          <div id="sim3Badge" class="text-xs text-slate-500 mt-0.5">Status: Belum Selesai</div>
+        </button>
+      </div>
+
+      <!-- SIMULATION 1: MEMBUAT JUS BUAH -->
+      <div id="simContent1" class="bg-white rounded-3xl p-5 sm:p-8 border-2 border-emerald-300 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="font-heading font-extrabold text-xl text-emerald-800">Simulasi 1: Dapur Jus Segar</h3>
+          <div class="flex gap-2">
+            <button onclick="speakText(document.getElementById('sim1Instruction').textContent)" class="btn-3d bg-emerald-100 text-emerald-800 font-bold px-3 py-1.5 rounded-xl text-xs">🔊 Petunjuk</button>
+            <button onclick="resetSim1()" class="btn-3d bg-slate-100 text-slate-700 font-bold px-3 py-1.5 rounded-xl text-xs">🔄 Ulangi</button>
+          </div>
+        </div>
+
+        <div id="sim1Instruction" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 text-sm font-bold text-emerald-900 mb-5">
+          Langkah 1: Pilih buah segar yang ingin kamu buat jus!
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+          <!-- Interactive Controls -->
+          <div class="space-y-4">
+            <!-- Step 1: Choose Fruit -->
+            <div id="sim1Step1">
+              <p class="text-xs font-extrabold uppercase text-slate-500 mb-2">1. Pilih Buah:</p>
+              <div class="grid grid-cols-3 gap-2">
+                <button onclick="sim1ChooseFruit('Mangga', '🥭', '#f59e0b')" class="btn-3d p-3 bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 rounded-2xl text-center">
+                  <div class="text-3xl">🥭</div>
+                  <div class="text-xs font-bold mt-1">Mangga</div>
+                </button>
+                <button onclick="sim1ChooseFruit('Stroberi', '🍓', '#f43f5e')" class="btn-3d p-3 bg-rose-50 hover:bg-rose-100 border-2 border-rose-300 rounded-2xl text-center">
+                  <div class="text-3xl">🍓</div>
+                  <div class="text-xs font-bold mt-1">Stroberi</div>
+                </button>
+                <button onclick="sim1ChooseFruit('Alpukat', '🥑', '#22c55e')" class="btn-3d p-3 bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 rounded-2xl text-center">
+                  <div class="text-3xl">🥑</div>
+                  <div class="text-xs font-bold mt-1">Alpukat</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Action Buttons Sequence -->
+            <div>
+              <p class="text-xs font-extrabold uppercase text-slate-500 mb-2">2. Lakukan Tahapan Pengolahan Secara Berurutan:</p>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="sim1DoStep(2)" id="sim1Btn2" class="btn-3d p-3 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-xs sm:text-sm flex items-center gap-2">
+                  <span>🚿</span> Cuci Buah
+                </button>
+                <button onclick="sim1DoStep(3)" id="sim1Btn3" class="btn-3d p-3 rounded-2xl bg-orange-100 hover:bg-orange-200 text-orange-900 font-bold text-xs sm:text-sm flex items-center gap-2">
+                  <span>🔪</span> Kupas & Potong
+                </button>
+                <button onclick="sim1DoStep(4)" id="sim1Btn4" class="btn-3d p-3 rounded-2xl bg-purple-100 hover:bg-purple-200 text-purple-900 font-bold text-xs sm:text-sm flex items-center gap-2">
+                  <span>📥</span> Masukkan Blender + Air
+                </button>
+                <button onclick="sim1DoStep(5)" id="sim1Btn5" class="btn-3d p-3 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold text-xs sm:text-sm flex items-center gap-2">
+                  <span>⚡</span> Nyalakan Blender
+                </button>
+                <button onclick="sim1DoStep(6)" id="sim1Btn6" class="col-span-2 btn-3d p-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2">
+                  <span>🍹</span> Tuang & Sajikan di Gelas
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Visual Stage -->
+          <div class="bg-gradient-to-b from-sky-50 to-emerald-50 border-2 border-emerald-200 rounded-3xl p-6 text-center min-h-[260px] flex flex-col items-center justify-center relative">
+            <div id="sim1VisualIcon" class="text-7xl mb-3 transition-all duration-300">🥣</div>
+            <div id="sim1VisualStatus" class="font-heading font-bold text-base sm:text-lg text-slate-800">Wadah Masih Kosong</div>
+            <p id="sim1VisualSub" class="text-xs text-slate-500 mt-1">Pilih buah terlebih dahulu untuk memulai</p>
+            <div class="mt-4 flex gap-1.5">
+              <span id="dot1" class="w-3 h-3 rounded-full bg-slate-300"></span>
+              <span id="dot2" class="w-3 h-3 rounded-full bg-slate-300"></span>
+              <span id="dot3" class="w-3 h-3 rounded-full bg-slate-300"></span>
+              <span id="dot4" class="w-3 h-3 rounded-full bg-slate-300"></span>
+              <span id="dot5" class="w-3 h-3 rounded-full bg-slate-300"></span>
+              <span id="dot6" class="w-3 h-3 rounded-full bg-slate-300"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIMULATION 2: MEMBUAT SELAI BUAH -->
+      <div id="simContent2" class="hidden bg-white rounded-3xl p-5 sm:p-8 border-2 border-amber-300 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="font-heading font-extrabold text-xl text-amber-800">Simulasi 2: Meracik Selai Nanas / Stroberi</h3>
+          <div class="flex gap-2">
+            <button onclick="speakText('Pilih 4 bahan utama pembuat selai buah yang benar, lalu susun urutan memasaknya!')" class="btn-3d bg-amber-100 text-amber-900 font-bold px-3 py-1.5 rounded-xl text-xs">🔊 Petunjuk</button>
+            <button onclick="resetSim2()" class="btn-3d bg-slate-100 text-slate-700 font-bold px-3 py-1.5 rounded-xl text-xs">🔄 Ulangi</button>
+          </div>
+        </div>
+
+        <!-- Part A: Select Correct Ingredients -->
+        <div class="mb-6">
+          <p class="text-sm font-bold text-slate-700 mb-2">Tahap A: Klik 4 bahan yang tepat untuk membuat selai buah (Hati-hati ada bahan pengecoh!):</p>
+          <div id="sim2Ingredients" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Part B: Sequence Cooking Steps -->
+        <div id="sim2SequenceBox" class="opacity-50 pointer-events-none transition">
+          <p class="text-sm font-bold text-slate-700 mb-2">Tahap B: Klik tahapan pembuatan selai secara berurutan (1 sampai 4):</p>
+          <div id="sim2Steps" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Populated by JS -->
+          </div>
+          <div class="mt-4 bg-amber-50 border border-amber-200 rounded-2xl p-3 text-xs sm:text-sm font-bold text-amber-900">
+            Urutan Terpilih: <span id="sim2ChosenOrder" class="text-emerald-700">Belum ada</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIMULATION 3: MEMANFAATKAN KULIT BUAH (NONPANGAN) -->
+      <div id="simContent3" class="hidden bg-white rounded-3xl p-5 sm:p-8 border-2 border-lime-400 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="font-heading font-extrabold text-xl text-lime-800">Simulasi 3: Kreasi Nonpangan dari Limbah Kulit Buah</h3>
+          <div class="flex gap-2">
+            <button onclick="speakText('Pilih salah satu limbah kulit buah, lalu tentukan produk nonpangan yang paling tepat untuk dibuat!')" class="btn-3d bg-lime-100 text-lime-900 font-bold px-3 py-1.5 rounded-xl text-xs">🔊 Petunjuk</button>
+            <button onclick="resetSim3()" class="btn-3d bg-slate-100 text-slate-700 font-bold px-3 py-1.5 rounded-xl text-xs">🔄 Ulangi</button>
+          </div>
+        </div>
+
+        <p class="text-sm text-slate-700 mb-4">Pasangkan jenis limbah kulit buah di sebelah kiri dengan produk nonpangan yang tepat di sebelah kanan!</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="space-y-3">
+            <h4 class="font-bold text-xs uppercase text-slate-500">1. Pilih Limbah Kulit Buah:</h4>
+            <button onclick="selectWaste('naga')" id="waste-naga" class="btn-3d w-full p-4 rounded-2xl border-2 border-pink-300 bg-pink-50 text-left flex items-center gap-3">
+              <span class="text-3xl">🐉</span>
+              <div>
+                <div class="font-bold text-pink-900">Kulit Buah Naga Merah</div>
+                <div class="text-xs text-pink-700">Kaya pigmen antosianin berwarna merah keunguan</div>
+              </div>
+            </button>
+            <button onclick="selectWaste('jeruk')" id="waste-jeruk" class="btn-3d w-full p-4 rounded-2xl border-2 border-orange-300 bg-orange-50 text-left flex items-center gap-3">
+              <span class="text-3xl">🍊</span>
+              <div>
+                <div class="font-bold text-orange-900">Kulit Jeruk Manis / Nipis</div>
+                <div class="text-xs text-orange-700">Mengandung minyak atsiri beraroma segar</div>
+              </div>
+            </button>
+            <button onclick="selectWaste('pisang')" id="waste-pisang" class="btn-3d w-full p-4 rounded-2xl border-2 border-yellow-300 bg-yellow-50 text-left flex items-center gap-3">
+              <span class="text-3xl">🍌</span>
+              <div>
+                <div class="font-bold text-yellow-900">Campuran Kulit Pisang & Pepaya</div>
+                <div class="text-xs text-yellow-700">Bahan organik kaya kalium dan mudah terurai</div>
+              </div>
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            <h4 class="font-bold text-xs uppercase text-slate-500">2. Pilih Produk Nonpangan yang Tepat:</h4>
+            <button onclick="matchProduct('pengharum')" id="prod-pengharum" class="btn-3d w-full p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-amber-50 text-left flex items-center gap-3">
+              <span class="text-3xl">🌸</span>
+              <div>
+                <div class="font-bold text-slate-800">Pengharum Ruangan Alami (Potpourri)</div>
+                <div class="text-xs text-slate-500">Dikeringkan untuk mengharumkan lemari/ruangan</div>
+              </div>
+            </button>
+            <button onclick="matchProduct('kompos')" id="prod-kompos" class="btn-3d w-full p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-emerald-50 text-left flex items-center gap-3">
+              <span class="text-3xl">🌱</span>
+              <div>
+                <div class="font-bold text-slate-800">Pupuk Kompos Organik</div>
+                <div class="text-xs text-slate-500">Difermentasi dengan EM4 untuk menyuburkan tanaman</div>
+              </div>
+            </button>
+            <button onclick="matchProduct('pewarna')" id="prod-pewarna" class="btn-3d w-full p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-pink-50 text-left flex items-center gap-3">
+              <span class="text-3xl">🎨</span>
+              <div>
+                <div class="font-bold text-slate-800">Pewarna Alami Tekstil / Kertas</div>
+                <div class="text-xs text-slate-500">Diekstrak menghasilkan warna merah alami</div>
+              </div>
+            </button>
+          </div>
+        </div>
+        <div id="sim3Feedback" class="mt-5 p-4 rounded-2xl bg-slate-100 text-sm font-bold text-slate-700 text-center">
+          Pasangkan ketiga limbah kulit buah di atas! (Terpasang: <span id="sim3MatchedCount">0</span>/3)
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. MENU PRAKTIKUM ==================== -->
+    <section id="view-praktikum" class="hidden animate-pop">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <span class="bg-orange-100 text-orange-800 text-xs font-extrabold px-3 py-1 rounded-full">Pos 3 • Panduan Praktik Nyata</span>
+          <h2 class="font-heading font-extrabold text-2xl sm:text-3xl text-orange-900 mt-1">Panduan Praktikum Prakarya 🧑‍🍳</h2>
+        </div>
+        <button onclick="navigateTo('menu')" class="btn-3d bg-white border-2 border-orange-400 text-orange-800 font-bold px-4 py-2 rounded-xl text-sm">
+          ← Kembali ke Menu
+        </button>
+      </div>
+
+      <!-- Safety Warning Banner -->
+      <div class="bg-rose-50 border-2 border-rose-400 rounded-2xl p-4 mb-6 flex items-start gap-3">
+        <span class="text-3xl">⚠️</span>
+        <div>
+          <h3 class="font-heading font-extrabold text-rose-800 text-sm sm:text-base">PERINGATAN KESELAMATAN KERJA (K3)</h3>
+          <p class="text-xs sm:text-sm text-rose-700 mt-0.5">
+            Penggunaan <strong>pisau tajam, blender listrik, dan kompor/alat pemanas</strong> WAJIB dilakukan dengan <strong>pengawasan guru atau orang dewasa</strong>. Selalu cuci tangan dan jaga kebersihan meja kerja sebelum dan sesudah praktikum!
+          </p>
+        </div>
+      </div>
+
+      <!-- 4 Praktikum Selector Buttons -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+        <button onclick="renderPraktikum(0)" id="prakBtn0" class="btn-3d p-3.5 rounded-2xl font-bold text-xs sm:text-sm bg-orange-500 text-white border-2 border-orange-600 text-center">
+          🥗 1. Salad Buah Segar
+        </button>
+        <button onclick="renderPraktikum(1)" id="prakBtn1" class="btn-3d p-3.5 rounded-2xl font-bold text-xs sm:text-sm bg-white text-slate-700 border-2 border-orange-200 text-center">
+          🥤 2. Jus Buah Sehat
+        </button>
+        <button onclick="renderPraktikum(2)" id="prakBtn2" class="btn-3d p-3.5 rounded-2xl font-bold text-xs sm:text-sm bg-white text-slate-700 border-2 border-orange-200 text-center">
+          🍓 3. Selai Buah Alami
+        </button>
+        <button onclick="renderPraktikum(3)" id="prakBtn3" class="btn-3d p-3.5 rounded-2xl font-bold text-xs sm:text-sm bg-white text-slate-700 border-2 border-orange-200 text-center">
+          🌱 4. Kompos Kulit Buah
+        </button>
+      </div>
+
+      <!-- Praktikum Detail Card -->
+      <div id="praktikumDetailCard" class="bg-white rounded-3xl p-5 sm:p-8 border-2 border-orange-300 shadow-md">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== 5. MENU GAME (4 MINI-GAMES) ==================== -->
+    <section id="view-game" class="hidden animate-pop">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <span class="bg-lime-100 text-lime-800 text-xs font-extrabold px-3 py-1 rounded-full">Pos 4 • Arena Bermain Sambil Belajar</span>
+          <h2 class="font-heading font-extrabold text-2xl sm:text-3xl text-lime-900 mt-1">Game Edukasi Olah Buah 🎮</h2>
+        </div>
+        <button onclick="navigateTo('menu')" class="btn-3d bg-white border-2 border-lime-500 text-lime-800 font-bold px-4 py-2 rounded-xl text-sm">
+          ← Kembali ke Menu
+        </button>
+      </div>
+
+      <!-- Game Selection Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+        <button onclick="startGame(1)" id="gTab1" class="btn-3d p-4 rounded-2xl text-left bg-lime-500 text-white border-2 border-lime-600">
+          <div class="text-2xl mb-1">🧺</div>
+          <div class="font-heading font-bold text-sm">Game 1: Kelompok Buah</div>
+          <div id="gScore1" class="text-xs opacity-90 mt-0.5">Skor Terbaik: 0</div>
+        </button>
+        <button onclick="startGame(2)" id="gTab2" class="btn-3d p-4 rounded-2xl text-left bg-white text-slate-700 border-2 border-lime-200">
+          <div class="text-2xl mb-1">🍽️</div>
+          <div class="font-heading font-bold text-sm">Game 2: Pangan / Nonpangan</div>
+          <div id="gScore2" class="text-xs text-slate-500 mt-0.5">Skor Terbaik: 0</div>
+        </button>
+        <button onclick="startGame(3)" id="gTab3" class="btn-3d p-4 rounded-2xl text-left bg-white text-slate-700 border-2 border-lime-200">
+          <div class="text-2xl mb-1">🔢</div>
+          <div class="font-heading font-bold text-sm">Game 3: Urutan Proses</div>
+          <div id="gScore3" class="text-xs text-slate-500 mt-0.5">Skor Terbaik: 0</div>
+        </button>
+        <button onclick="startGame(4)" id="gTab4" class="btn-3d p-4 rounded-2xl text-left bg-white text-slate-700 border-2 border-lime-200">
+          <div class="text-2xl mb-1">⚡</div>
+          <div class="font-heading font-bold text-sm">Game 4: Kuis Cepat Buah</div>
+          <div id="gScore4" class="text-xs text-slate-500 mt-0.5">Skor Terbaik: 0</div>
+        </button>
+      </div>
+
+      <!-- Active Game Stage -->
+      <div id="gameStage" class="bg-white rounded-3xl p-5 sm:p-8 border-2 border-lime-400 shadow-lg min-h-[360px]">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== 6. MENU LKPD DIGITAL ==================== -->
+    <section id="view-lkpd" class="hidden animate-pop">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5 no-print">
+        <div>
+          <span class="bg-teal-100 text-teal-800 text-xs font-extrabold px-3 py-1 rounded-full">Pos 5 • Lembar Kerja Peserta Didik</span>
+          <h2 class="font-heading font-extrabold text-2xl sm:text-3xl text-teal-900 mt-1">LKPD Digital Prakarya 📝</h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="saveLKPD()" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm">
+            💾 Simpan Jawaban
+          </button>
+          <button onclick="window.print()" class="btn-3d bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-4 py-2 rounded-xl text-xs sm:text-sm">
+            🖨️ Cetak / Simpan PDF
+          </button>
+          <button onclick="navigateTo('menu')" class="btn-3d bg-white border-2 border-teal-400 text-teal-800 font-bold px-4 py-2 rounded-xl text-xs sm:text-sm">
+            ← Menu Utama
+          </button>
+        </div>
+      </div>
+
+      <form id="lkpdForm" onsubmit="event.preventDefault(); saveLKPD();" class="print-container bg-white rounded-3xl p-5 sm:p-8 border-2 border-teal-300 shadow-md space-y-6">
+        <!-- Header LKPD -->
+        <div class="border-b-2 border-teal-200 pb-4 text-center">
+          <h3 class="font-heading font-extrabold text-xl sm:text-2xl text-teal-900">LEMBAR KERJA PESERTA DIDIK (LKPD)</h3>
+          <p class="text-sm font-bold text-slate-600">Mata Pelajaran Prakarya • Kelas VII Fase D • Pengolahan Bahan Pangan & Nonpangan dari Buah</p>
+          <p class="text-xs text-slate-500 mt-0.5">SMPN Satu Atap 3 Kalianda</p>
+        </div>
+
+        <!-- 1. Identitas Siswa -->
+        <div class="bg-teal-50/70 rounded-2xl p-4 border border-teal-200">
+          <h4 class="font-heading font-bold text-teal-900 mb-3">A. Identitas Peserta Didik</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Nama Lengkap / Kelompok:</label>
+              <input type="text" name="nama" placeholder="Contoh: Siti Rahmawati (Kelompok 1)" class="w-full p-2.5 rounded-xl border border-teal-300 bg-white">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Kelas:</label>
+              <input type="text" name="kelas" value="VII (Tujuh)" class="w-full p-2.5 rounded-xl border border-teal-300 bg-white">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Tanggal Kegiatan:</label>
+              <input type="date" name="tanggal" class="w-full p-2.5 rounded-xl border border-teal-300 bg-white">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Guru Mata Pelajaran:</label>
+              <input type="text" name="guru" value="Tri Susan Prihartati, S.Pi." readonly class="w-full p-2.5 rounded-xl border border-teal-200 bg-slate-100 text-slate-600">
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Tujuan & Petunjuk -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+          <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-200">
+            <h4 class="font-heading font-bold text-emerald-900 mb-1.5">🎯 Tujuan Pembelajaran</h4>
+            <p class="text-slate-700 leading-relaxed">Peserta didik mampu mengidentifikasi potensi buah lokal, merencanakan pengolahan produk pangan/nonpangan, menentukan alat dan bahan, serta mengevaluasi hasil karya dengan memperhatikan kebersihan dan keselamatan kerja.</p>
+          </div>
+          <div class="bg-amber-50 rounded-2xl p-4 border border-amber-200">
+            <h4 class="font-heading font-bold text-amber-900 mb-1.5">📌 Petunjuk Kegiatan</h4>
+            <p class="text-slate-700 leading-relaxed">1. Pelajari menu Materi dan Simulasi terlebih dahulu.<br>2. Diskusikan bersama kelompokmu.<br>3. Isilah seluruh kolom di bawah ini dengan lengkap, lalu klik <strong>Simpan Jawaban</strong> atau <strong>Cetak PDF</strong>.</p>
+          </div>
+        </div>
+
+        <!-- 3. Identifikasi Buah -->
+        <div>
+          <h4 class="font-heading font-bold text-teal-900 mb-2">B. Identifikasi Karakteristik & Potensi Buah Lokal</h4>
+          <p class="text-xs text-slate-600 mb-2">Tuliskan 2 jenis buah yang banyak ditemukan di daerah sekitar sekolahmu (misalnya Lampung Selatan: pisang, mangga, nanas, pepaya, jambu, jeruk) beserta karakteristiknya:</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+            <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50">
+              <label class="font-bold text-xs text-teal-800">Buah 1 & Karakteristiknya (Warna, Rasa, Musim):</label>
+              <textarea name="buah1" rows="2" placeholder="Contoh: Pisang Kepok - kulit kuning saat matang, rasa manis, berbuah sepanjang tahun..." class="w-full mt-1 p-2 rounded-xl border border-slate-300 bg-white"></textarea>
+            </div>
+            <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50">
+              <label class="font-bold text-xs text-teal-800">Buah 2 & Karakteristiknya (Warna, Rasa, Musim):</label>
+              <textarea name="buah2" rows="2" placeholder="Contoh: Buah Naga - kulit merah bersisik hijau, daging manis segar, kaya antioksidan..." class="w-full mt-1 p-2 rounded-xl border border-slate-300 bg-white"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Identifikasi Produk Pangan dan Nonpangan -->
+        <div>
+          <h4 class="font-heading font-bold text-teal-900 mb-2">C. Identifikasi Ide Produk Pangan dan Nonpangan</h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+            <div>
+              <label class="block font-bold text-xs text-emerald-800 mb-1">Contoh Olahan Pangan dari Buah di Atas:</label>
+              <input type="text" name="produkPangan" placeholder="Contoh: Keripik pisang, jus buah naga, salad buah..." class="w-full p-2.5 rounded-xl border border-slate-300">
+            </div>
+            <div>
+              <label class="block font-bold text-xs text-orange-800 mb-1">Contoh Olahan Nonpangan (Limbah Kulit/Biji):</label>
+              <input type="text" name="produkNonpangan" placeholder="Contoh: Pewarna alami kulit buah naga, kompos kulit pisang..." class="w-full p-2.5 rounded-xl border border-slate-300">
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Perencanaan Produk & Analisis Alat Bahan -->
+        <div class="bg-amber-50/50 p-4 rounded-2xl border border-amber-200 space-y-3 text-sm">
+          <h4 class="font-heading font-bold text-amber-900">D. Perencanaan Produk Praktikum</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-xs text-slate-700 mb-1">Nama Produk yang Akan Dibuat:</label>
+              <input type="text" name="namaProduk" placeholder="Contoh: Salad Buah Segar / Kompos Kulit Buah" class="w-full p-2.5 rounded-xl border border-amber-300 bg-white">
+            </div>
+            <div>
+              <label class="block font-bold text-xs text-slate-700 mb-1">Kategori Produk:</label>
+              <select name="kategoriProduk" class="w-full p-2.5 rounded-xl border border-amber-300 bg-white">
+                <option value="Produk Pangan">Produk Pangan (Makanan / Minuman)</option>
+                <option value="Produk Nonpangan">Produk Nonpangan (Pewarna / Kompos / Pengharum)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-xs text-slate-700 mb-1">Analisis Alat yang Dibutuhkan:</label>
+              <textarea name="alat" rows="2" placeholder="Tuliskan alat pengolahan dan alat keselamatan kerja..." class="w-full p-2.5 rounded-xl border border-amber-300 bg-white"></textarea>
+            </div>
+            <div>
+              <label class="block font-bold text-xs text-slate-700 mb-1">Analisis Bahan & Takaran:</label>
+              <textarea name="bahan" rows="2" placeholder="Tuliskan bahan utama dan bahan tambahan beserta takarannya..." class="w-full p-2.5 rounded-xl border border-amber-300 bg-white"></textarea>
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-xs text-slate-700 mb-1">Langkah-Langkah Pengolahan (Urut dari Persiapan hingga Pengemasan):</label>
+            <textarea name="langkah" rows="3" placeholder="1. Mencuci buah hingga bersih...&#10;2. Mengupas dan memotong buah...&#10;3. ..." class="w-full p-2.5 rounded-xl border border-amber-300 bg-white"></textarea>
+          </div>
+        </div>
+
+        <!-- 6. Hasil Pengamatan & Dokumentasi -->
+        <div class="space-y-3 text-sm">
+          <h4 class="font-heading font-bold text-teal-900">E. Hasil Pengamatan & Dokumentasi Kegiatan</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-bold text-xs text-slate-700 mb-1">Warna & Tekstur Hasil Produk:</label>
+              <input type="text" name="warnaTekstur" placeholder="Contoh: Cerah, segar, renyah" class="w-full p-2.5 rounded-xl border border-slate-300">
+            </div>
+            <div>
+              <label class="block font-bold text-xs text-slate-700 mb-1">Aroma & Rasa Produk:</label>
+              <input type="text" name="aromaRasa" placeholder="Contoh: Harum segar, manis asam pas" class="w-full p-2.5 rounded-xl border border-slate-300">
+            </div>
+            <div>
+              <label class="block font-bold text-xs text-slate-700 mb-1">Kemasan yang Digunakan:</label>
+              <input type="text" name="kemasan" placeholder="Contoh: Cup plastik bening berlabel" class="w-full p-2.5 rounded-xl border border-slate-300">
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-xs text-slate-700 mb-1">Catatan Dokumentasi Kegiatan (Deskripsi foto/bukti kegiatan atau link dokumentasi):</label>
+            <input type="text" name="dokumentasi" placeholder="Tuliskan keterangan foto saat persiapan, proses pengolahan, dan produk jadi..." class="w-full p-2.5 rounded-xl border border-slate-300">
+          </div>
+        </div>
+
+        <!-- 7. Kesimpulan & Refleksi -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+          <div>
+            <label class="block font-heading font-bold text-teal-900 mb-1">F. Kesimpulan Praktikum</label>
+            <textarea name="kesimpulan" rows="3" placeholder="Apa kesimpulan yang kamu dapatkan dari kegiatan pengolahan buah ini?" class="w-full p-2.5 rounded-xl border border-teal-300"></textarea>
+          </div>
+          <div>
+            <label class="block font-heading font-bold text-teal-900 mb-1">G. Refleksi Diri</label>
+            <textarea name="refleksi" rows="3" placeholder="Hal menarik apa yang kamu pelajari dan kesulitan apa yang berhasil kamu atasi?" class="w-full p-2.5 rounded-xl border border-teal-300"></textarea>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200 no-print">
+          <button type="button" onclick="clearLKPD()" class="btn-3d bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold px-4 py-2.5 rounded-xl text-sm">
+            🗑️ Reset Isian
+          </button>
+          <button type="submit" class="btn-3d bg-teal-600 hover:bg-teal-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm">
+            💾 Simpan LKPD ke Perangkat
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ==================== 7. MENU EVALUASI (20 SOAL) ==================== -->
+    <section id="view-evaluasi" class="hidden animate-pop">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <span class="bg-yellow-100 text-yellow-800 text-xs font-extrabold px-3 py-1 rounded-full">Pos 6 • Evaluasi Akhir Pembelajaran</span>
+          <h2 class="font-heading font-extrabold text-2xl sm:text-3xl text-yellow-900 mt-1">Uji Kompetensi Olah Buah 🎯</h2>
+        </div>
+        <button onclick="navigateTo('menu')" class="btn-3d bg-white border-2 border-yellow-400 text-yellow-800 font-bold px-4 py-2 rounded-xl text-sm">
+          ← Kembali ke Menu
+        </button>
+      </div>
+
+      <div id="evalContainer" class="bg-white rounded-3xl p-5 sm:p-8 border-2 border-yellow-400 shadow-lg">
+        <!-- Populated by JS (Intro -> Quiz -> Result with Explanations) -->
+      </div>
+    </section>
+
+    <!-- ==================== 8. MENU PENGHARGAAN ==================== -->
+    <section id="view-penghargaan" class="hidden animate-pop">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <span class="bg-rose-100 text-rose-800 text-xs font-extrabold px-3 py-1 rounded-full">Pos 7 • Galeri Prestasi Siswa</span>
+          <h2 class="font-heading font-extrabold text-2xl sm:text-3xl text-rose-900 mt-1">Lencana Penghargaan Digital 🏆</h2>
+        </div>
+        <button onclick="navigateTo('menu')" class="btn-3d bg-white border-2 border-rose-400 text-rose-800 font-bold px-4 py-2 rounded-xl text-sm">
+          ← Kembali ke Menu
+        </button>
+      </div>
+
+      <div class="bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-400 rounded-3xl p-5 sm:p-6 text-slate-900 mb-6 shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <h3 class="font-heading font-extrabold text-xl sm:text-2xl">Koleksi Lencana Petualangmu!</h3>
+          <p class="text-xs sm:text-sm font-semibold text-slate-800 mt-1">Selesaikan setiap tantangan di MPI ini untuk membuka seluruh lencana emas Prakarya.</p>
+        </div>
+        <div class="bg-white/90 px-5 py-3 rounded-2xl text-center shadow">
+          <span class="text-xs font-extrabold uppercase text-amber-700">Terkumpul</span>
+          <div id="badgeSummaryCount" class="font-heading font-black text-2xl text-emerald-700">0 / 5</div>
+        </div>
+      </div>
+
+      <div id="badgesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== 9. MENU PENGEMBANG ==================== -->
+    <section id="view-pengembang" class="hidden animate-pop">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <span class="bg-sky-100 text-sky-800 text-xs font-extrabold px-3 py-1 rounded-full">Pos 8 • Informasi Media</span>
+          <h2 class="font-heading font-extrabold text-2xl sm:text-3xl text-sky-900 mt-1">Profil Pengembang MPI 👩‍🏫</h2>
+        </div>
+        <button onclick="navigateTo('menu')" class="btn-3d bg-white border-2 border-sky-400 text-sky-800 font-bold px-4 py-2 rounded-xl text-sm">
+          ← Kembali ke Menu
+        </button>
+      </div>
+
+      <div class="bg-white rounded-3xl p-6 sm:p-10 border-2 border-sky-300 shadow-lg max-w-4xl mx-auto">
+        <div class="flex flex-col md:flex-row items-center gap-6 sm:gap-8">
+          <!-- Developer Avatar SVG -->
+          <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-gradient-to-br from-emerald-400 via-amber-300 to-orange-400 p-1.5 shadow-xl flex-shrink-0">
+            <div class="w-full h-full rounded-full bg-white flex items-center justify-center overflow-hidden">
+              <svg viewBox="0 0 120 120" class="w-32 h-32">
+                <circle cx="60" cy="60" r="55" fill="#ECFDF5"/>
+                <!-- Hijab / Hair -->
+                <path d="M30,65 C30,30 90,30 90,65 L95,110 L25,110 Z" fill="#059669"/>
+                <!-- Face -->
+                <circle cx="60" cy="56" r="22" fill="#FDE68A"/>
+                <!-- Glasses & Eyes -->
+                <circle cx="52" cy="54" r="5" stroke="#1E293B" stroke-width="2" fill="white"/>
+                <circle cx="68" cy="54" r="5" stroke="#1E293B" stroke-width="2" fill="white"/>
+                <line x1="57" y1="54" x2="63" y2="54" stroke="#1E293B" stroke-width="2"/>
+                <circle cx="52" cy="54" r="2" fill="#1E293B"/>
+                <circle cx="68" cy="54" r="2" fill="#1E293B"/>
+                <!-- Smile -->
+                <path d="M54,65 Q60,71 66,65" stroke="#B45309" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                <!-- Outfit -->
+                <path d="M32,110 C32,88 88,88 88,110 Z" fill="#F59E0B"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Developer Identity Details -->
+          <div class="flex-1 text-center md:text-left space-y-3">
+            <span class="inline-block bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full">Pengembang Media Pembelajaran Interaktif</span>
+            <h3 class="font-heading font-extrabold text-2xl sm:text-3xl text-slate-800">Tri Susan Prihartati, S.Pi.</h3>
+            <div class="space-y-1.5 text-sm sm:text-base text-slate-700">
+              <p><strong>Profesi:</strong> Guru Mata Pelajaran Prakarya</p>
+              <p><strong>Satuan Pendidikan:</strong> SMPN Satu Atap 3 Kalianda</p>
+              <p><strong>Judul MPI:</strong> Petualangan Olah Buah</p>
+              <p><strong>Pokok Bahasan:</strong> Pengolahan Bahan Pangan dan Nonpangan dari Buah (Kelas VII / Fase D)</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-8 pt-6 border-t-2 border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
+          <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200">
+            <h4 class="font-heading font-bold text-emerald-900 mb-1">🌿 Tentang Media Ini</h4>
+            <p class="text-slate-700 leading-relaxed">
+              Media Pembelajaran Interaktif (MPI) ini dirancang untuk mendukung implementasi Kurikulum Merdeka Fase D pada mata pelajaran Prakarya aspek Pengolahan, agar siswa belajar secara aktif, kontekstual, menyenangkan, dan peduli lingkungan.
+            </p>
+          </div>
+          <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200">
+            <h4 class="font-heading font-bold text-amber-900 mb-1">💡 Panduan Penggunaan</h4>
+            <p class="text-slate-700 leading-relaxed">
+              Gunakan browser modern (Chrome, Edge, Safari) untuk pengalaman suara narasi Bahasa Indonesia terbaik. Progres belajar, skor game, dan isian LKPD tersimpan otomatis di perangkat Anda.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. STATE MANAGEMENT & LOCAL STORAGE
+    // =========================================================================
+    const DEFAULT_STATE = {
+      readChapters: [],
+      simCompleted: { 1: false, 2: false, 3: false },
+      gameScores: { 1: 0, 2: 0, 3: 0, 4: 0 },
+      lkpdFilled: false,
+      evalBestScore: null,
+      sfxEnabled: true,
+      bgmEnabled: false
+    };
+
+    let appState = JSON.parse(localStorage.getItem('pob_state_v1')) || JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+    function saveState() {
+      localStorage.setItem('pob_state_v1', JSON.stringify(appState));
+      updateDashboardStats();
+    }
+
+    // =========================================================================
+    // 2. AUDIO ENGINE (WEB SPEECH API + WEB AUDIO SYNTHESIZER)
+    // =========================================================================
+    let currentUtterance = null;
+    let lastSpokenText = "";
+    let isSpeechPaused = false;
+    let availableVoices = [];
+
+    function loadVoices() {
+      if (!('speechSynthesis' in window)) return;
+      availableVoices = window.speechSynthesis.getVoices();
+      const select = document.getElementById('voiceSelect');
+      if (!select) return;
+      select.innerHTML = '';
+
+      // Sort Indonesian voices first
+      const sorted = [...availableVoices].sort((a, b) => {
+        const aId = a.lang.toLowerCase().includes('id') ? 0 : 1;
+        const bId = b.lang.toLowerCase().includes('id') ? 0 : 1;
+        return aId - bId;
+      });
+
+      sorted.forEach((voice, idx) => {
+        const opt = document.createElement('option');
+        opt.value = voice.name;
+        opt.textContent = `${voice.name} (${voice.lang})`;
+        if (idx === 0 && voice.lang.toLowerCase().includes('id')) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function speakText(text) {
+      lastSpokenText = text;
+      const bar = document.getElementById('narratorBar');
+      const statusTxt = document.getElementById('narratorStatusText');
+      const pauseBtn = document.getElementById('pauseResumeBtn');
+
+      bar.classList.remove('hidden');
+      statusTxt.textContent = text;
+      isSpeechPaused = false;
+      pauseBtn.textContent = '⏸️';
+
+      if (!('speechSynthesis' in window)) {
+        showToast('Info Suara', 'Browser tidak mendukung narasi suara otomatis, silakan baca teks tertulis.', 'ℹ️');
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'id-ID';
+
+      const selectedVoiceName = document.getElementById('voiceSelect')?.value;
+      const foundVoice = availableVoices.find(v => v.name === selectedVoiceName) ||
+                         availableVoices.find(v => v.lang.toLowerCase().includes('id'));
+      if (foundVoice) utterance.voice = foundVoice;
+
+      utterance.rate = parseFloat(document.getElementById('voiceRate')?.value || 1.0);
+      utterance.pitch = parseFloat(document.getElementById('voicePitch')?.value || 1.05);
+
+      utterance.onend = () => {
+        statusTxt.textContent = 'Narasi selesai dibacakan.';
+      };
+
+      currentUtterance = utterance;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function replaySpeech() {
+      if (lastSpokenText) speakText(lastSpokenText);
+    }
+
+    function togglePauseSpeech() {
+      if (!('speechSynthesis' in window)) return;
+      const btn = document.getElementById('pauseResumeBtn');
+      if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+        window.speechSynthesis.pause();
+        isSpeechPaused = true;
+        btn.textContent = '▶️';
+      } else if (window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+        isSpeechPaused = false;
+        btn.textContent = '⏸️';
+      }
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.getElementById('narratorBar').classList.add('hidden');
+    }
+
+    function openVoiceSettings() {
+      loadVoices();
+      document.getElementById('voiceModal').classList.remove('hidden');
+    }
+    function closeVoiceSettings() {
+      document.getElementById('voiceModal').classList.add('hidden');
+    }
+    function testVoice() {
+      speakText('Halo siswa kelas tujuh! Ini adalah contoh suara narasi Petualangan Olah Buah.');
+    }
+
+    function playSplashGreeting() {
+      speakText('Halo Sahabat Prakarya! Selamat datang di Petualangan Olah Buah. Yuk, kita jelajahi kekayaan buah-buahan Indonesia dan belajar mengolahnya menjadi produk pangan lezat maupun produk nonpangan yang ramah lingkungan!');
+    }
+
+    // Web Audio API for SFX & Cheerful Background Music
+    let audioCtx = null;
+    let bgmInterval = null;
+
+    function initAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playTone(freq, duration, type = 'sine', vol = 0.12) {
+      if (!appState.sfxEnabled) return;
+      initAudioCtx();
+      if (!audioCtx) return;
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playCorrectSound() {
+      playTone(523.25, 0.12, 'triangle', 0.15); // C5
+      setTimeout(() => playTone(659.25, 0.12, 'triangle', 0.15), 90); // E5
+      setTimeout(() => playTone(783.99, 0.25, 'triangle', 0.18), 180); // G5
+    }
+
+    function playWrongSound() {
+      playTone(240, 0.18, 'sawtooth', 0.12);
+      setTimeout(() => playTone(180, 0.28, 'sawtooth', 0.12), 140);
+    }
+
+    function playClickSound() {
+      playTone(600, 0.05, 'sine', 0.06);
+    }
+
+    function toggleSFX() {
+      appState.sfxEnabled = !appState.sfxEnabled;
+      updateAudioButtonsUI();
+      saveState();
+      if (appState.sfxEnabled) playCorrectSound();
+    }
+
+    function toggleBGM() {
+      appState.bgmEnabled = !appState.bgmEnabled;
+      updateAudioButtonsUI();
+      if (appState.bgmEnabled) {
+        startBGM();
+      } else {
+        stopBGM();
+      }
+    }
+
+    function startBGM() {
+      initAudioCtx();
+      if (!audioCtx || bgmInterval) return;
+      // Gentle cheerful marimba-like pentatonic loop
+      const melody = [523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 392.00];
+      let step = 0;
+      bgmInterval = setInterval(() => {
+        if (!appState.bgmEnabled) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(melody[step % melody.length], audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.025, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0005, audioCtx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.36);
+        step++;
+      }, 450);
+    }
+
+    function stopBGM() {
+      if (bgmInterval) {
+        clearInterval(bgmInterval);
+        bgmInterval = null;
+      }
+    }
+
+    function updateAudioButtonsUI() {
+      const bgmIcon = document.getElementById('bgmIcon');
+      const bgmLabel = document.getElementById('bgmLabel');
+      const splashBgm = document.getElementById('splashBgmBtn');
+      const sfxIcon = document.getElementById('sfxIcon');
+      const sfxLabel = document.getElementById('sfxLabel');
+
+      if (bgmIcon) bgmIcon.textContent = appState.bgmEnabled ? '🎵' : '🔇';
+      if (bgmLabel) bgmLabel.textContent = appState.bgmEnabled ? 'Musik: Aktif' : 'Musik: Mati';
+      if (splashBgm) splashBgm.innerHTML = appState.bgmEnabled ? '<span>🎵</span> Musik Latar: Aktif' : '<span>🔇</span> Musik Latar: Mati';
+
+      if (sfxIcon) sfxIcon.textContent = appState.sfxEnabled ? '🔔' : '🔕';
+      if (sfxLabel) sfxLabel.textContent = appState.sfxEnabled ? 'Efek: Aktif' : 'Efek: Mati';
+    }
+
+    // =========================================================================
+    // 3. NAVIGATION & UI HELPERS
+    // =========================================================================
+    const VIEWS = ['splash', 'menu', 'materi', 'simulasi', 'praktikum', 'game', 'lkpd', 'evaluasi', 'penghargaan', 'pengembang'];
+
+    function startLearning() {
+      playClickSound();
+      document.getElementById('topBar').classList.remove('hidden');
+      navigateTo('menu');
+    }
+
+    function navigateTo(viewName) {
+      playClickSound();
+      stopSpeech();
+      VIEWS.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.add('hidden');
+      });
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.remove('hidden');
+
+      if (viewName !== 'splash') {
+        document.getElementById('topBar').classList.remove('hidden');
+      }
+
+      // Initialize view-specific data
+      if (viewName === 'materi') renderMateri(currentMateriIndex);
+      if (viewName === 'simulasi') resetAllSimsIfNeeded();
+      if (viewName === 'praktikum') renderPraktikum(0);
+      if (viewName === 'game') startGame(1);
+      if (viewName === 'lkpd') loadLKPD();
+      if (viewName === 'evaluasi') renderEvalIntro();
+      if (viewName === 'penghargaan') renderBadges();
+
+      updateDashboardStats();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleElement(id) {
+      const el = document.getElementById(id);
+      const arrow = document.getElementById('tpArrow');
+      if (el.classList.contains('hidden')) {
+        el.classList.remove('hidden');
+        if (arrow) arrow.textContent = '▲';
+      } else {
+        el.classList.add('hidden');
+        if (arrow) arrow.textContent = '▼';
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(title, message, icon = '🎉') {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastMessage').textContent = message;
+      document.getElementById('toastIcon').textContent = icon;
+      box.classList.remove('hidden');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => box.classList.add('hidden'), 4000);
+    }
+    function hideToast() {
+      document.getElementById('toastBox').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 4. DATA & LOGIC: MENU MATERI (12 BAB LENGKAP)
+    // =========================================================================
+    const MATERI_DATA = [
+      {
+        title: "1. Pengertian dan Karakteristik Buah",
+        emoji: "🍎🍌🍊",
+        visualCaption: "Buah-buahan memiliki keragaman warna, aroma, bentuk, dan tekstur yang khas.",
+        paragraphs: [
+          "<strong>Buah</strong> adalah bagian dari tumbuhan yang berkembang dari bunga dan umumnya membungkus biji. Dalam kehidupan sehari-hari, buah segar merupakan bahan pangan alami yang dapat dikonsumsi langsung maupun diolah terlebih dahulu.",
+          "<strong>Karakteristik buah</strong> meliputi: (1) Memiliki kadar air tinggi sehingga mudah rusak atau membusuk jika tidak segera ditangani, (2) Memiliki warna cerah (merah, kuning, oranye, hijau, ungu) karena kandungan pigmen alami, (3) Memiliki rasa bervariasi mulai dari manis, asam, hingga sepat, serta aroma harum yang khas."
+        ],
+        example: "Buah mangga muda berwarna hijau dengan tekstur keras dan rasa asam, sedangkan saat matang berubah menjadi kuning-oranye, lunak, manis, dan harum.",
+        narration: "Bab 1. Pengertian dan Karakteristik Buah. Buah adalah bagian tumbuhan yang berkembang dari bunga dan membungkus biji. Karakteristik utama buah antara lain memiliki kadar air yang tinggi sehingga cepat membusuk, memiliki warna cerah alami, serta rasa dan aroma khas sesuai tingkat kematangannya."
+      },
+      {
+        title: "2. Jenis dan Potensi Buah",
+        emoji: "🥭🍍🍉",
+        visualCaption: "Pengelompokan buah berdasarkan musim berbuah, iklim tumbuh, dan proses pematangan.",
+        paragraphs: [
+          "Berdasarkan <strong>musim berbuahnya</strong>, buah dibagi menjadi <em>buah musiman</em> (hanya ada pada waktu tertentu seperti mangga, durian, rambutan) dan <em>buah sepanjang tahun</em> (selalu tersedia seperti pisang, pepaya, nanas, jambu).",
+          "Berdasarkan <strong>iklim tempat tumbuhnya</strong>, terdapat <em>buah tropis</em> (tumbuh di daerah panas seperti pisang, nanas, mangga) dan <em>buah subtropis</em> (tumbuh di daerah sejuk/dingin seperti apel, stroberi, anggur). Indonesia memiliki potensi buah lokal yang sangat melimpah sepanjang tahun."
+        ],
+        example: "Kabupaten Lampung Selatan terkenal dengan potensi buah pisang kepok, mangga, dan pepaya yang melimpah sehingga sangat potensial untuk diolah menjadi usaha kreatif.",
+        narration: "Bab 2. Jenis dan Potensi Buah. Buah dikelompokkan berdasarkan musim berbuah, yaitu buah musiman seperti mangga dan durian, serta buah sepanjang tahun seperti pisang dan pepaya. Berdasarkan iklim, ada buah tropis dan subtropis. Kekayaan buah lokal Indonesia merupakan potensi besar untuk diolah."
+      },
+      {
+        title: "3. Kandungan dan Manfaat Buah",
+        emoji: "💪🍊🥗",
+        visualCaption: "Vitamin, mineral, serat, dan antioksidan menjaga tubuh tetap bugar.",
+        paragraphs: [
+          "Buah-buahan merupakan sumber gizi penting bagi tubuh remaja yang sedang dalam masa pertumbuhan. Kandungan utama buah meliputi <strong>vitamin</strong> (terutama Vitamin C, A, dan B kompleks), <strong>mineral</strong> (kalium, magnesium), <strong>serat pangan</strong>, air, serta <strong>antioksidan</strong>.",
+          "<strong>Manfaat mengonsumsi buah:</strong> meningkatkan daya tahan tubuh agar tidak mudah sakit, melancarkan sistem pencernaan berkat kandungan seratnya, menjaga kesehatan mata dan kulit, serta memberikan energi alami untuk belajar."
+        ],
+        example: "Jambu biji merah dan jeruk sangat kaya Vitamin C untuk meningkatkan imun tubuh, sedangkan pepaya dan pisang kaya serat untuk melancarkan pencernaan.",
+        narration: "Bab 3. Kandungan dan Manfaat Buah. Buah mengandung vitamin, mineral, serat pangan, air, dan antioksidan. Mengonsumsi buah secara rutin bermanfaat untuk meningkatkan daya tahan tubuh, melancarkan pencernaan, serta menjaga kesehatan kulit dan mata."
+      },
+      {
+        title: "4. Pengertian Pengolahan Bahan Pangan dari Buah",
+        emoji: "🥤🍓🍰",
+        visualCaption: "Mengubah buah segar menjadi makanan dan minuman bergizi serta tahan lama.",
+        paragraphs: [
+          "<strong>Pengolahan bahan pangan dari buah</strong> adalah serangkaian proses mengubah buah segar menjadi produk makanan atau minuman yang siap dikonsumsi, lebih menarik, memiliki cita rasa baru, serta masa simpan yang lebih panjang.",
+          "Karena buah segar mudah busuk saat panen raya, pengolahan pangan menjadi solusi cerdas untuk mencegah pemborosan pangan sekaligus meningkatkan nilai jual (nilai ekonomis) buah tersebut."
+        ],
+        example: "Pisang segar yang harganya murah saat panen raya dapat diolah menjadi keripik pisang aneka rasa atau sale pisang yang tahan disimpan berbulan-bulan.",
+        narration: "Bab 4. Pengertian Pengolahan Bahan Pangan dari Buah. Pengolahan bahan pangan dari buah adalah proses mengubah buah segar menjadi produk makanan atau minuman yang lebih tahan lama, menarik, lezat, dan memiliki nilai jual lebih tinggi."
+      },
+      {
+        title: "5. Tujuan dan Teknik Pengolahan Buah",
+        emoji: "🔥❄️🔪",
+        visualCaption: "Teknik pengolahan panas basah, panas kering, dan pengolahan dingin.",
+        paragraphs: [
+          "<strong>Tujuan pengolahan buah:</strong> (1) Memperpanjang masa simpan, (2) Meningkatkan cita rasa dan variasi produk, (3) Meningkatkan nilai ekonomi, dan (4) Memudahkan distribusi.",
+          "<strong>Teknik pengolahan buah:</strong><br>• <em>Pengolahan Panas Basah:</em> merebus (boiling) untuk manisan/sirup, dan mengukus (steaming).<br>• <em>Pengolahan Panas Kering:</em> menggoreng vakum (vacuum frying) untuk keripik buah, dan mengeringkan/oven.<br>• <em>Pengolahan Tanpa Pemanasan (Dingin):</em> menghaluskan/blending untuk jus, dan mencampur/memotong untuk salad buah."
+        ],
+        example: "Membuat selai menggunakan teknik merebus/memanaskan hingga mengental, sedangkan membuat jus menggunakan teknik penghancuran (blending) tanpa pemanasan.",
+        narration: "Bab 5. Tujuan dan Teknik Pengolahan Buah. Tujuan pengolahan adalah memperpanjang masa simpan dan meningkatkan nilai jual. Tekniknya meliputi pengolahan panas basah seperti merebus, panas kering seperti menggoreng vakum dan mengeringkan, serta tanpa pemanasan seperti memblender."
+      },
+      {
+        title: "6. Contoh Produk Pangan dari Buah",
+        emoji: "🍹🥗🍯",
+        visualCaption: "Jus buah, salad buah, selai, manisan, dan keripik buah.",
+        paragraphs: [
+          "Beragam produk pangan lezat yang dapat dibuat dari buah antara lain:<br>1. <strong>Jus Buah:</strong> minuman segar dari sari buah yang dihaluskan dengan blender.<br>2. <strong>Salad Buah:</strong> potongan aneka buah segar yang dicampur saus yogurt, mayones, dan parutan keju.<br>3. <strong>Selai Buah:</strong> bubur buah yang dimasak dengan gula hingga kental sebagai olesan roti.<br>4. <strong>Manisan Buah:</strong> buah yang direndam larutan gula pekat agar awet dan manis.<br>5. <strong>Keripik Buah:</strong> irisan buah (pisang, nangka, apel) yang digoreng renyah."
+        ],
+        example: "Salad buah segar sangat digemari siswa SMP sebagai camilan sehat karena memadukan apel, melon, semangka, anggur, dan saus creamy.",
+        narration: "Bab 6. Contoh Produk Pangan dari Buah. Beberapa contoh produk pangan populer dari buah yaitu jus buah yang menyegarkan, salad buah dengan saus yogurt, selai buah untuk olesan roti, manisan buah yang awet, serta keripik buah yang renyah."
+      },
+      {
+        title: "7. Pengertian Pengolahan Bahan Nonpangan dari Buah",
+        emoji: "♻️🎨🌱",
+        visualCaption: "Memanfaatkan bagian buah yang tidak dimakan menjadi produk bermanfaat.",
+        paragraphs: [
+          "<strong>Pengolahan bahan nonpangan dari buah</strong> adalah pemanfaatan bagian buah—terutama limbah seperti kulit buah, biji, atau buah yang tidak layak konsumsi—menjadi produk bukan makanan/minuman yang berguna dalam kehidupan sehari-hari.",
+          "Prinsip ini menerapkan konsep <em>zero waste</em> (nirlimbah), sehingga sampah organik dari aktivitas pengolahan buah tidak mencemari lingkungan melainkan berubah menjadi barang bernilai guna."
+        ],
+        example: "Saat membuat jus buah naga atau jeruk, kulitnya tidak dibuang ke tempat sampah, melainkan diolah menjadi pewarna alami atau pengharum ruangan.",
+        narration: "Bab 7. Pengertian Pengolahan Bahan Nonpangan dari Buah. Pengolahan bahan nonpangan adalah pemanfaatan bagian buah, seperti kulit dan biji, menjadi produk bukan makanan yang bermanfaat, seperti pewarna alami, pupuk kompos, dan pengharum ruangan."
+      },
+      {
+        title: "8. Contoh Produk Nonpangan dari Buah",
+        emoji: "🐉🍊🍌",
+        visualCaption: "Pewarna alami kulit buah naga, kompos kulit buah, dan pengharum kulit jeruk.",
+        paragraphs: [
+          "Tiga contoh produk nonpangan yang mudah dibuat siswa SMP:<br>1. <strong>Pewarna Alami dari Kulit Buah Naga:</strong> Kulit buah naga merah diekstrak dengan air/alkohol ringan untuk menghasilkan pewarna merah-ungu alami bagi kain atau kerajinan kertas.<br>2. <strong>Kompos dari Kulit Buah:</strong> Potongan kulit pisang, pepaya, dan mangga difermentasi menggunakan aktivator EM4 menjadi pupuk organik penyubur tanaman.<br>3. <strong>Pengharum dari Kulit Jeruk Kering:</strong> Kulit jeruk diiris dan dikeringkan untuk melepaskan aroma minyak atsiri segar sebagai pengharum lemari atau ruangan."
+        ],
+        example: "Menaruh kulit jeruk kering di dalam kantong kain kasa dan meletakkannya di lemari pakaian dapat mengusir bau apek secara alami.",
+        narration: "Bab 8. Contoh Produk Nonpangan dari Buah. Contohnya adalah pewarna alami dari ekstrak kulit buah naga merah, pupuk kompos organik dari fermentasi kulit buah, serta pengharum ruangan alami dari kulit jeruk yang dikeringkan."
+      },
+      {
+        title: "9. Alat dan Bahan Pengolahan",
+        emoji: "🔪🥣⚖️",
+        visualCaption: "Pemilihan alat dan bahan yang tepat menentukan keberhasilan produk.",
+        paragraphs: [
+          "<strong>Bahan pengolahan</strong> dibedakan menjadi <em>bahan utama</em> (buah segar atau kulit buah) dan <em>bahan tambahan</em> (gula, air matang, garam, asam sitrat/jeruk nipis, yogurt, atau aktivator EM4 untuk kompos).",
+          "<strong>Alat pengolahan</strong> meliputi:<br>• <em>Alat persiapan:</em> baskom cuci, pisau stainless steel, talenan, pengupas (peeler), timbangan.<br>• <em>Alat pemrosesan:</em> blender, panci anti lengket, spatula kayu, kompor, wadah fermentasi.<br>• <em>Alat penyajian/kemasan:</em> gelas saji, stoples kaca, cup plastik food grade."
+        ],
+        example: "Gunakan pisau berbahan stainless steel (baja tahan karat) saat mengupas buah agar buah tidak mudah menghitam (oksidasi) dan tetap higienis.",
+        narration: "Bab 9. Alat dan Bahan Pengolahan. Bahan terdiri dari bahan utama berupa buah dan bahan tambahan seperti gula atau air. Alat pengolahan meliputi alat persiapan seperti pisau dan talenan, alat pemrosesan seperti blender dan panci, serta alat penyajian dan kemasan."
+      },
+      {
+        title: "10. Kebersihan, Sanitasi, dan Keselamatan Kerja",
+        emoji: "🧼🧤🥽",
+        visualCaption: "Higienis dalam mengolah pangan dan aman saat menggunakan peralatan.",
+        paragraphs: [
+          "<strong>Kebersihan & Sanitasi (Higiene):</strong> Mencuci tangan dengan sabun sebelum mengolah makanan, memakai celemek dan penutup kepala, mencuci buah di bawah air mengalir, serta memastikan semua peralatan bersih dan kering.",
+          "<strong>Keselamatan Kerja (K3):</strong> Menggunakan pisau dengan arah menjauh dari tubuh, memastikan tangan kering saat menyentuh stopkontak blender, menggunakan lap/cempal saat memegang panci panas, dan selalu bekerja di bawah pengawasan guru."
+        ],
+        example: "Jangan pernah memasukkan sendok atau tangan ke dalam tabung blender saat kabel masih terpasang di stopkontak listrik.",
+        narration: "Bab 10. Kebersihan, Sanitasi, dan Keselamatan Kerja. Selalu cuci tangan, pakai celemek, dan cuci buah dengan air mengalir. Demi keselamatan kerja, gunakan pisau secara hati-hati, pastikan tangan kering saat menyalakan blender, dan selalu minta pendampingan guru."
+      },
+      {
+        title: "11. Kemasan, Label, dan Pemasaran Produk",
+        emoji: "📦🏷️🛍️",
+        visualCaption: "Kemasan menarik melindungi produk dan meningkatkan minat pembeli.",
+        paragraphs: [
+          "<strong>Kemasan</strong> berfungsi melindungi produk dari kotoran, udara, dan benturan, sekaligus mempercantik tampilan. Pilih kemasan yang aman untuk makanan (<em>food grade</em>) seperti cup PP, botol PET, atau stoples kaca.",
+          "<strong>Label Produk</strong> yang baik memuat: Nama produk, merek/logo kelompok, komposisi bahan, berat/isi bersih, tanggal produksi/kedaluwarsa, serta kontak pembuat. Pemasaran dapat dilakukan di bazar sekolah maupun media sosial."
+        ],
+        example: "Botol jus mangga yang ditempeli stiker label berwarna cerah dengan nama 'Jus Mangga Segar Karya Kelas 7A' akan terlihat lebih profesional dan menarik pembeli.",
+        narration: "Bab 11. Kemasan, Label, dan Pemasaran Produk. Kemasan melindungi produk dan menarik minat pembeli. Lengkapi kemasan dengan label yang mencantumkan nama produk, komposisi bahan, berat bersih, dan tanggal pembuatan agar siap dipasarkan."
+      },
+      {
+        title: "12. Pemanfaatan Limbah dan Kepedulian Lingkungan",
+        emoji: "🌍🌱💚",
+        visualCaption: "Mengurangi sampah organik sekolah demi bumi yang bersih dan lestari.",
+        paragraphs: [
+          "Setiap kali kita mengolah buah, sekitar 20% hingga 40% berat buah berupa kulit dan biji menjadi limbah organik. Jika dibiarkan menumpuk, limbah ini menimbulkan bau tidak sedap dan gas metana.",
+          "Dengan memilah sampah organik dan mengolahnya menjadi <strong>kompos padat, pupuk organik cair (POC), eco-enzyme, atau kerajinan pewarna alami</strong>, siswa turut menjaga kelestarian lingkungan sekolah dan menerapkan gaya hidup berkelanjutan."
+        ],
+        example: "Program 'Bank Kompos Sekolah' di SMPN Satu Atap 3 Kalianda dapat memanfaatkan kulit buah dari kantin dan praktik Prakarya untuk menyuburkan taman sekolah.",
+        narration: "Bab 12. Pemanfaatan Limbah dan Kepedulian Lingkungan. Limbah kulit dan biji buah dapat mencemari lingkungan jika dibuang sembarangan. Dengan mengolahnya menjadi kompos, eco-enzyme, atau pewarna alami, kita turut menjaga kebersihan dan kelestarian bumi."
+      }
+    ];
+
+    let currentMateriIndex = 0;
+
+    function renderMateri(idx) {
+      currentMateriIndex = idx;
+      const item = MATERI_DATA[idx];
+
+      // Mark as read
+      if (!appState.readChapters.includes(idx)) {
+        appState.readChapters.push(idx);
+        saveState();
+      }
+
+      // Render Sidebar List
+      const listEl = document.getElementById('materiNavList');
+      listEl.innerHTML = MATERI_DATA.map((m, i) => {
+        const isRead = appState.readChapters.includes(i);
+        const isActive = i === idx;
+        return `
+          <button onclick="renderMateri(${i})" class="w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-between gap-2 transition ${
+            isActive
+              ? 'bg-emerald-500 text-white shadow'
+              : isRead
+              ? 'bg-emerald-50 text-emerald-900 hover:bg-emerald-100'
+              : 'bg-slate-50 text-slate-700 hover:bg-amber-50'
+          }">
+            <span class="truncate">${m.title}</span>
+            <span class="flex-shrink-0">${isRead ? '✅' : '⚪'}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('materiProgressBadge').textContent = `${appState.readChapters.length}/12`;
+      document.getElementById('materiChapterNum').textContent = `Bab ${idx + 1} dari 12`;
+      document.getElementById('materiTitle').textContent = item.title;
+
+      // Visual Box
+      document.getElementById('materiVisual').innerHTML = `
+        <div class="text-center">
+          <div class="text-5xl sm:text-6xl tracking-widest mb-2 animate-float">${item.emoji}</div>
+          <p class="text-xs sm:text-sm font-bold text-emerald-800">${item.visualCaption}</p>
+        </div>
+      `;
+
+      // Paragraphs
+      document.getElementById('materiBody').innerHTML = item.paragraphs.map(p => `<p>${p}</p>`).join('');
+      document.getElementById('materiExample').textContent = item.example;
+
+      // Navigation buttons state
+      document.getElementById('prevMateriBtn').disabled = idx === 0;
+      const nextBtn = document.getElementById('nextMateriBtn');
+      if (idx === MATERI_DATA.length - 1) {
+        nextBtn.innerHTML = `<span>Lanjut ke Simulasi</span> <span>🧪</span>`;
+      } else {
+        nextBtn.innerHTML = `<span>Berikutnya</span> <span>➡️</span>`;
+      }
+    }
+
+    function changeMateri(delta) {
+      playClickSound();
+      const next = currentMateriIndex + delta;
+      if (next >= 0 && next < MATERI_DATA.length) {
+        renderMateri(next);
+      } else if (next >= MATERI_DATA.length) {
+        navigateTo('simulasi');
+      }
+    }
+
+    function speakCurrentMateri() {
+      const item = MATERI_DATA[currentMateriIndex];
+      speakText(item.narration);
+    }
+
+    // =========================================================================
+    // 5. MENU SIMULASI (3 SIMULASI INTERAKTIF)
+    // =========================================================================
+    let simInitialized = false;
+    function resetAllSimsIfNeeded() {
+      if (!simInitialized) {
+        resetSim1();
+        resetSim2();
+        resetSim3();
+        simInitialized = true;
+      }
+      updateSimBadges();
+    }
+
+    function switchSimTab(num) {
+      playClickSound();
+      [1, 2, 3].forEach(n => {
+        const tab = document.getElementById(`simTab${n}`);
+        const content = document.getElementById(`simContent${n}`);
+        if (n === num) {
+          tab.className = "btn-3d p-4 rounded-2xl font-heading font-bold text-left bg-emerald-500 text-white border-2 border-emerald-600";
+          content.classList.remove('hidden');
+        } else {
+          tab.className = "btn-3d p-4 rounded-2xl font-heading font-bold text-left bg-white text-slate-700 border-2 border-amber-200";
+          content.classList.add('hidden');
+        }
+      });
+    }
+
+    function updateSimBadges() {
+      [1, 2, 3].forEach(n => {
+        const badge = document.getElementById(`sim${n}Badge`);
+        if (badge) {
+          badge.textContent = appState.simCompleted[n] ? 'Status: Selesai ✅' : 'Status: Belum Selesai';
+        }
+      });
+    }
+
+    // --- SIMULASI 1: JUS BUAH ---
+    let sim1Step = 1;
+    let sim1Fruit = null;
+
+    function resetSim1() {
+      sim1Step = 1;
+      sim1Fruit = null;
+      document.getElementById('sim1Instruction').textContent = "Langkah 1: Pilih buah segar yang ingin kamu buat jus!";
+      document.getElementById('sim1VisualIcon').textContent = "🥣";
+      document.getElementById('sim1VisualIcon').classList.remove('animate-blend');
+      document.getElementById('sim1VisualStatus').textContent = "Wadah Masih Kosong";
+      document.getElementById('sim1VisualSub').textContent = "Pilih buah terlebih dahulu untuk memulai";
+      for (let i = 1; i <= 6; i++) {
+        document.getElementById(`dot${i}`).className = "w-3 h-3 rounded-full bg-slate-300";
+      }
+    }
+
+    function sim1ChooseFruit(name, emoji, color) {
+      if (sim1Step > 1) {
+        showToast('Info', 'Buah sudah dipilih! Lanjutkan langkah berikutnya atau klik Ulangi.', 'ℹ️');
+        return;
+      }
+      sim1Fruit = { name, emoji, color };
+      sim1Step = 2;
+      playCorrectSound();
+      document.getElementById('dot1').className = "w-3 h-3 rounded-full bg-emerald-500";
+      document.getElementById('sim1VisualIcon').textContent = emoji;
+      document.getElementById('sim1VisualStatus').textContent = `Buah ${name} Terpilih`;
+      document.getElementById('sim1VisualSub').textContent = "Sekarang cuci buah terlebih dahulu agar higienis!";
+      const msg = `Bagus! Kamu memilih ${name}. Langkah 2: Klik tombol Cuci Buah!`;
+      document.getElementById('sim1Instruction').textContent = msg;
+      speakText(msg);
+    }
+
+    function sim1DoStep(targetStep) {
+      if (!sim1Fruit) {
+        playWrongSound();
+        showToast('Belum Pilih Buah', 'Pilih buah segar terlebih dahulu pada langkah 1!', '⚠️');
+        return;
+      }
+      if (targetStep !== sim1Step) {
+        playWrongSound();
+        const hints = {
+          2: "Cuci buah terlebih dahulu sebelum dikupas!",
+          3: "Kupas dan potong buah terlebih dahulu sebelum masuk blender!",
+          4: "Masukkan potongan buah dan air ke dalam blender dulu!",
+          5: "Nyalakan blender untuk menghaluskan buah!",
+          6: "Blender buah hingga halus terlebih dahulu sebelum dituang!"
+        };
+        showToast('Urutan Belum Tepat', hints[sim1Step], '❌');
+        speakText(hints[sim1Step]);
+        return;
+      }
+
+      playCorrectSound();
+      document.getElementById(`dot${targetStep}`).className = "w-3 h-3 rounded-full bg-emerald-500";
+      const iconEl = document.getElementById('sim1VisualIcon');
+      const statusEl = document.getElementById('sim1VisualStatus');
+      const subEl = document.getElementById('sim1VisualSub');
+      const instEl = document.getElementById('sim1Instruction');
+
+      if (targetStep === 2) {
+        iconEl.textContent = `🚿${sim1Fruit.emoji}`;
+        statusEl.textContent = `${sim1Fruit.name} Dicuci Bersih`;
+        subEl.textContent = "Kotoran dan sisa pestisida hilang";
+        instEl.textContent = "Langkah 3: Klik Kupas & Potong buah!";
+        sim1Step = 3;
+      } else if (targetStep === 3) {
+        iconEl.textContent = `🔪${sim1Fruit.emoji}`;
+        statusEl.textContent = `${sim1Fruit.name} Sudah Dipotong Kecil`;
+        subEl.textContent = "Memudahkan kerja pisau blender";
+        instEl.textContent = "Langkah 4: Klik Masukkan Blender + Air!";
+        sim1Step = 4;
+      } else if (targetStep === 4) {
+        iconEl.textContent = `🫙${sim1Fruit.emoji}`;
+        statusEl.textContent = `Bahan Masuk ke Tabung Blender`;
+        subEl.textContent = "Tutup blender sudah terpasang rapat";
+        instEl.textContent = "Langkah 5: Klik Nyalakan Blender!";
+        sim1Step = 5;
+      } else if (targetStep === 5) {
+        iconEl.textContent = `⚡🥤`;
+        iconEl.classList.add('animate-blend');
+        statusEl.textContent = `Memproses Jus ${sim1Fruit.name}...`;
+        subEl.textContent = "Buah sedang dihaluskan hingga lembut";
+        instEl.textContent = "Langkah 6: Klik Tuang & Sajikan di Gelas!";
+        sim1Step = 6;
+      } else if (targetStep === 6) {
+        iconEl.classList.remove('animate-blend');
+        iconEl.textContent = `🍹✨`;
+        statusEl.textContent = `Jus ${sim1Fruit.name} Segar Siap Disajikan!`;
+        subEl.textContent = "Hebat! Kamu berhasil menyelesaikan Simulasi 1.";
+        instEl.textContent = "Selesai! Jus buah segar siap dinikmati.";
+        sim1Step = 7;
+        appState.simCompleted[1] = true;
+        saveState();
+        updateSimBadges();
+        showToast('Simulasi 1 Selesai!', `Jus ${sim1Fruit.name} buatanmu terlihat lezat dan higienis!`, '🍹');
+        speakText(`Selamat! Jus ${sim1Fruit.name} segar siap disajikan. Kamu hebat!`);
+      }
+    }
+
+    // --- SIMULASI 2: SELAI BUAH ---
+    const SIM2_ING_LIST = [
+      { id: 'buah', name: 'Daging Buah Nanas/Stroberi', icon: '🍍', correct: true },
+      { id: 'gula', name: 'Gula Pasir', icon: '🍚', correct: true },
+      { id: 'lemon', name: 'Air Perasan Lemon/Jeruk', icon: '🍋', correct: true },
+      { id: 'air', name: 'Air Matang Secukupnya', icon: '💧', correct: true },
+      { id: 'garamBanyak', name: 'Cabai Rawit Pedas', icon: '🌶️', correct: false },
+      { id: 'minyak', name: 'Minyak Goreng Jelantah', icon: '🛢️', correct: false }
+    ];
+
+    const SIM2_STEPS_LIST = [
+      { step: 1, text: "Cuci dan haluskan daging buah dengan blender/parutan" },
+      { step: 2, text: "Masak bubur buah di wajan dengan api kecil sambil diaduk" },
+      { step: 3, text: "Masukkan gula pasir dan perasan lemon hingga mengental" },
+      { step: 4, text: "Dinginkan selai lalu kemas dalam stoples kaca steril" }
+    ];
+
+    let sim2SelectedIngs = [];
+    let sim2StepProgress = 0;
+
+    function resetSim2() {
+      sim2SelectedIngs = [];
+      sim2StepProgress = 0;
+      const box = document.getElementById('sim2SequenceBox');
+      box.classList.add('opacity-50', 'pointer-events-none');
+      document.getElementById('sim2ChosenOrder').textContent = "Belum ada";
+
+      document.getElementById('sim2Ingredients').innerHTML = SIM2_ING_LIST.map(ing => `
+        <button onclick="pickSim2Ing('${ing.id}')" id="s2ing-${ing.id}" class="btn-3d p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-amber-50 text-center">
+          <div class="text-2xl">${ing.icon}</div>
+          <div class="text-xs font-bold mt-1 leading-tight">${ing.name}</div>
+        </button>
+      `).join('');
+
+      // Shuffle steps display
+      const shuffled = [...SIM2_STEPS_LIST].sort(() => Math.random() - 0.5);
+      document.getElementById('sim2Steps').innerHTML = shuffled.map(st => `
+        <button onclick="pickSim2Step(${st.step}, '${st.text}')" id="s2st-${st.step}" class="btn-3d p-3.5 rounded-2xl border-2 border-amber-200 bg-amber-50 hover:bg-amber-100 text-left text-xs sm:text-sm font-bold text-slate-800">
+          ${st.text}
+        </button>
+      `).join('');
+    }
+
+    function pickSim2Ing(id) {
+      const ing = SIM2_ING_LIST.find(x => x.id === id);
+      const btn = document.getElementById(`s2ing-${id}`);
+      if (!ing.correct) {
+        playWrongSound();
+        btn.classList.add('border-rose-500', 'bg-rose-100');
+        showToast('Bahan Kurang Tepat', `${ing.name} bukan bahan untuk membuat selai buah!`, '❌');
+        return;
+      }
+      if (sim2SelectedIngs.includes(id)) return;
+      sim2SelectedIngs.push(id);
+      playCorrectSound();
+      btn.className = "p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-100 text-center";
+
+      if (sim2SelectedIngs.length === 4) {
+        showToast('Bahan Lengkap!', 'Semua 4 bahan selai benar! Sekarang susun urutan memasaknya di Tahap B.', '✅');
+        speakText('Bagus! Semua bahan selai sudah tepat. Sekarang susun tahapan memasak selai dari nomor satu sampai empat!');
+        const box = document.getElementById('sim2SequenceBox');
+        box.classList.remove('opacity-50', 'pointer-events-none');
+      }
+    }
+
+    function pickSim2Step(stepNum, text) {
+      if (stepNum !== sim2StepProgress + 1) {
+        playWrongSound();
+        showToast('Urutan Salah', 'Perhatikan logika memasak: haluskan buah dulu, masak, beri gula/lemon, lalu kemas!', '⚠️');
+        return;
+      }
+      playCorrectSound();
+      sim2StepProgress = stepNum;
+      const btn = document.getElementById(`s2st-${stepNum}`);
+      btn.className = "p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-100 text-left text-xs sm:text-sm font-bold text-emerald-900";
+      btn.innerHTML = `✅ ${stepNum}. ${text}`;
+
+      document.getElementById('sim2ChosenOrder').textContent = `${sim2StepProgress} dari 4 langkah tersusun benar`;
+
+      if (sim2StepProgress === 4) {
+        appState.simCompleted[2] = true;
+        saveState();
+        updateSimBadges();
+        showToast('Simulasi 2 Selesai!', 'Selai buah buatanmu berhasil dimasak dengan tekstur kental sempurna!', '🍓');
+        speakText('Luar biasa! Kamu berhasil menyusun tahapan pembuatan selai buah dengan benar.');
+      }
+    }
+
+    // --- SIMULASI 3: KULIT BUAH NONPANGAN ---
+    let selectedWasteKey = null;
+    let matchedWastes = [];
+    const WASTE_MATCH_MAP = {
+      naga: 'pewarna',
+      jeruk: 'pengharum',
+      pisang: 'kompos'
+    };
+
+    function resetSim3() {
+      selectedWasteKey = null;
+      matchedWastes = [];
+      ['naga', 'jeruk', 'pisang'].forEach(k => {
+        const el = document.getElementById(`waste-${k}`);
+        if (el) el.classList.remove('ring-4', 'ring-emerald-500', 'opacity-60');
+      });
+      ['pengharum', 'kompos', 'pewarna'].forEach(k => {
+        const el = document.getElementById(`prod-${k}`);
+        if (el) el.classList.remove('border-emerald-500', 'bg-emerald-100', 'opacity-60');
+      });
+      document.getElementById('sim3MatchedCount').textContent = '0';
+      document.getElementById('sim3Feedback').innerHTML = 'Pasangkan ketiga limbah kulit buah di atas! (Terpasang: <span id="sim3MatchedCount">0</span>/3)';
+    }
+
+    function selectWaste(key) {
+      if (matchedWastes.includes(key)) return;
+      playClickSound();
+      selectedWasteKey = key;
+      ['naga', 'jeruk', 'pisang'].forEach(k => {
+        document.getElementById(`waste-${k}`).classList.remove('ring-4', 'ring-emerald-500');
+      });
+      document.getElementById(`waste-${key}`).classList.add('ring-4', 'ring-emerald-500');
+    }
+
+    function matchProduct(prodKey) {
+      if (!selectedWasteKey) {
+        playWrongSound();
+        showToast('Pilih Kulit Buah Dulu', 'Klik salah satu limbah kulit buah di sebelah kiri terlebih dahulu!', '👈');
+        return;
+      }
+      if (WASTE_MATCH_MAP[selectedWasteKey] === prodKey) {
+        playCorrectSound();
+        matchedWastes.push(selectedWasteKey);
+        document.getElementById(`waste-${selectedWasteKey}`).classList.remove('ring-4', 'ring-emerald-500');
+        document.getElementById(`waste-${selectedWasteKey}`).classList.add('opacity-60');
+        document.getElementById(`prod-${prodKey}`).classList.add('border-emerald-500', 'bg-emerald-100', 'opacity-60');
+        selectedWasteKey = null;
+
+        document.getElementById('sim3Feedback').innerHTML = `✅ Pasangan Tepat! (Terpasang: <span id="sim3MatchedCount">${matchedWastes.length}</span>/3)`;
+
+        if (matchedWastes.length === 3) {
+          appState.simCompleted[3] = true;
+          saveState();
+          updateSimBadges();
+          document.getElementById('sim3Feedback').innerHTML = `🎉 Hebat! Semua limbah kulit buah berhasil diolah menjadi produk nonpangan ramah lingkungan!`;
+          showToast('Simulasi 3 Selesai!', 'Kamu paham cara mengolah limbah kulit buah menjadi produk nonpangan!', '♻️');
+          speakText('Hebat! Semua limbah kulit buah berhasil dipasangkan dengan produk nonpangan yang tepat.');
+        }
+      } else {
+        playWrongSound();
+        showToast('Kurang Tepat', 'Coba ingat kembali kandungan pigmen, minyak atsiri, dan bahan organik pada kulit buah tersebut.', '❌');
+      }
+    }
+
+    // =========================================================================
+    // 6. MENU PRAKTIKUM (4 PANDUAN NYATA)
+    // =========================================================================
+    const PRAKTIKUM_DATA = [
+      {
+        title: "Praktikum 1: Membuat Salad Buah Segar (Produk Pangan)",
+        tujuan: "Peserta didik mampu mengolah aneka buah segar menjadi produk pangan sehat (salad buah) dengan teknik pengolahan dingin serta menerapkan higiene dan sanitasi.",
+        alat: ["Baskom cuci", "Pisau stainless steel", "Talenan bersih", "Mangkuk besar", "Sendok pengaduk", "Parutan keju", "Cup kemasan bertutup (food grade)"],
+        bahan: ["100 gr Apel merah/fuji", "100 gr Semangka tanpa biji", "100 gr Melon", "50 gr Anggur / Stroberi", "3 sdm Yogurt plain", "2 sdm Mayones manis", "1 sdm Susu kental manis", "Keju cheddar parut secukupnya"],
+        langkah: [
+          "Cuci tangan memakai sabun, gunakan celemek, lalu cuci bersih semua buah di bawah air mengalir.",
+          "Kupas kulit apel, melon, dan semangka, lalu potong berbentuk dadu ukuran seragam (± 1,5 cm).",
+          "Siapkan mangkuk, campurkan yogurt, mayones, dan susu kental manis hingga menjadi saus yang lembut.",
+          "Masukkan potongan buah ke dalam cup saji, siram dengan saus salad, lalu taburi parutan keju dan hiasi potongan stroberi di atasnya.",
+          "Tutup rapat cup kemasan, tempelkan label kelompok, dan simpan di lemari pendingin sebelum disajikan."
+        ],
+        keselamatan: "Gunakan pisau tajam dengan hati-hati di bawah pengawasan guru. Pastikan talenan tidak licin dan buah dicuci bersih agar bebas bakteri.",
+        pengamatan: "Amati warna potongan buah (tidak kecokelatan), kekentalan saus, perpaduan rasa manis-asam segar, serta kerapian kemasan.",
+        hasil: "Tercipta 1 porsi Salad Buah Segar dalam kemasan cup berlabel yang higienis, berwarna menarik, dan bercita rasa segar.",
+        refleksi: "1. Mengapa potongan apel sebaiknya segera dicampur saus atau diberi sedikit perasan jeruk lemon? 2. Bagaimana tanggapan teman/guru terhadap rasa dan tampilan salad buah kelompokmu?"
+      },
+      {
+        title: "Praktikum 2: Membuat Jus Buah Sehat (Produk Pangan)",
+        tujuan: "Peserta didik mampu mempraktikkan teknik penghancuran (blending) buah segar menjadi minuman sehat kaya vitamin dan dikemas secara menarik.",
+        alat: ["Blender listrik", "Pisau dan talenan", "Saringan (opsional)", "Gelas ukur", "Sendok pengaduk", "Botol plastik food grade 250 ml"],
+        bahan: ["200 gr Daging buah mangga matang / jambu biji merah", "150 ml Air matang dingin", "1-2 sdm Madu atau gula cair", "Es batu secukupnya"],
+        langkah: [
+          "Pastikan seluruh peralatan (blender, pisau, botol) dalam keadaan bersih dan kering.",
+          "Cuci buah di bawah air mengalir, kupas kulitnya, pisahkan bijinya, lalu potong kecil-kecil.",
+          "Masukkan potongan buah, air matang dingin, madu/gula cair, dan sedikit es batu ke dalam tabung blender.",
+          "Pasang tutup blender dengan rapat. Dengan pengawasan guru, nyalakan blender selama 30–45 detik hingga halus.",
+          "Tuang jus ke dalam botol kemasan menggunakan corong bersih, tutup rapat, dan pasang label produk."
+        ],
+        keselamatan: "PASTIKAN TANGAN KERING saat menyambungkan steker blender ke stopkontak listrik! Jangan membuka tutup blender saat mesin berputar.",
+        pengamatan: "Perhatikan tingkat kehalusan jus, kekentalan, warna alami buah, serta kebersihan botol kemasan tanpa tumpahan.",
+        hasil: "Produk minuman Jus Buah Segar kemasan 250 ml yang lembut, manis alami, dan siap dipasarkan.",
+        refleksi: "1. Apa perbedaan nilai gizi antara jus buah asli buatan sendiri dengan minuman kemasan berperisa buatan? 2. Kendala apa yang kamu temui saat mengoperasikan blender?"
+      },
+      {
+        title: "Praktikum 3: Membuat Selai Buah Alami (Produk Pangan)",
+        tujuan: "Peserta didik mampu menerapkan teknik pengolahan panas basah (pemekatan) untuk mengawetkan buah menjadi produk selai tahan simpan.",
+        alat: ["Kompor", "Wajan anti lengket / panci stainless", "Spatula kayu", "Blender / parutan", "Timbangan", "Stoples kaca steril"],
+        bahan: ["500 gr Daging buah nanas / stroberi matang", "200 gr Gula pasir", "1 sdm Air perasan jeruk lemon / nipis", "Sejumput garam halus"],
+        langkah: [
+          "Kupas dan bersihkan buah (jika nanas, buang mata nanasnya), lalu haluskan menggunakan blender tanpa banyak air.",
+          "Tuang bubur buah ke dalam wajan, masak di atas api kecil sambil terus diaduk dengan spatula kayu agar tidak gosong.",
+          "Setelah air buah menyusut setengahnya, masukkan gula pasir, sejumput garam, dan air perasan jeruk lemon.",
+          "Terus aduk hingga selai mengental, mengilap, dan tidak mudah tumpah saat wajan dimiringkan.",
+          "Matikan kompor, biarkan selai hangat, lalu masukkan ke dalam stoples kaca bersih dan tutup rapat."
+        ],
+        keselamatan: "HATI-HATI CIPRATAN BUBUR BUAH PANAS dan api kompor! Wajib dilakukan dengan pengawasan guru. Gunakan spatula kayu bertangkai panjang.",
+        pengamatan: "Amati perubahan warna buah menjadi lebih pekat mengilap, kekentalan tekstur olesan, serta aroma manis karamel buah.",
+        hasil: "Selai buah alami dalam stoples kaca yang kental, mudah dioleskan pada roti tawar, dan memiliki masa simpan lebih lama.",
+        refleksi: "1. Apa fungsi penambahan gula pasir dan air jeruk lemon pada pembuatan selai? 2. Mengapa selai harus dimasak menggunakan api kecil?"
+      },
+      {
+        title: "Praktikum 4: Membuat Kompos dari Kulit Buah (Produk Nonpangan)",
+        tujuan: "Peserta didik mampu mengolah limbah organik kulit buah menjadi pupuk kompos padat/cair sebagai wujud kepedulian lingkungan.",
+        alat: ["Ember bertutup rapat / komposter sederhana", "Pisau/gunting kebun", "Talenan khusus nonpangan", "Sarung tangan karet/plastik", "Pengaduk kayu"],
+        bahan: ["1 kg Limbah kulit buah (kulit pisang, pepaya, mangga, jeruk)", "200 gr Daun kering / serbuk gergaji (bahan cokelat)", "20 ml Larutan aktivator EM4 pertanian", "1 sdm Gula merah cair / molase", "500 ml Air bersih"],
+        langkah: [
+          "Gunakan sarung tangan, lalu cacah limbah kulit buah menjadi potongan kecil (± 2–3 cm) agar cepat terurai.",
+          "Larutkan EM4 dan gula merah cair ke dalam 500 ml air, diamkan selama 10 menit untuk mengaktifkan mikroorganisme.",
+          "Masukkan lapisan daun kering di dasar ember, lalu masukkan potongan kulit buah di atasnya secara berlapis.",
+          "Percikkan larutan EM4 secara merata hingga campuran terasa lembap (tidak tergenang air), lalu tutup rapat ember.",
+          "Aduk campuran setiap 3 hari sekali. Setelah 2–3 minggu, kompos matang ditandai warna cokelat kehitaman, remah, dan berbau seperti tanah."
+        ],
+        keselamatan: "Gunakan sarung tangan saat mencacah limbah dan mengaduk kompos. Cuci tangan dengan sabun setelah selesai praktik.",
+        pengamatan: "Catat perubahan suhu (hangat di minggu pertama), perubahan warna, aroma, dan penyusutan volume kulit buah setiap minggu.",
+        hasil: "Pupuk kompos organik kaya unsur hara yang siap digunakan untuk menyuburkan tanaman di kebun sekolah.",
+        refleksi: "1. Mengapa limbah kulit buah perlu dicacah kecil sebelum dimasukkan ke ember komposter? 2. Bagaimana dampak pembuatan kompos terhadap kebersihan lingkungan sekolahmu?"
+      }
+    ];
+
+    function renderPraktikum(idx) {
+      playClickSound();
+      [0, 1, 2, 3].forEach(i => {
+        const btn = document.getElementById(`prakBtn${i}`);
+        if (i === idx) {
+          btn.className = "btn-3d p-3.5 rounded-2xl font-bold text-xs sm:text-sm bg-orange-500 text-white border-2 border-orange-600 text-center";
+        } else {
+          btn.className = "btn-3d p-3.5 rounded-2xl font-bold text-xs sm:text-sm bg-white text-slate-700 border-2 border-orange-200 text-center";
+        }
+      });
+
+      const p = PRAKTIKUM_DATA[idx];
+      document.getElementById('praktikumDetailCard').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b-2 border-orange-100">
+          <h3 class="font-heading font-extrabold text-xl sm:text-2xl text-orange-900">${p.title}</h3>
+          <button onclick="speakText('${p.title}. Tujuan: ${p.tujuan}. Peringatan keselamatan: ${p.keselamatan}')" class="btn-3d bg-orange-100 hover:bg-orange-200 text-orange-900 font-bold px-3.5 py-1.5 rounded-xl text-xs">
+            🔊 Dengarkan Panduan
+          </button>
+        </div>
+
+        <div class="mt-4 space-y-5 text-sm">
+          <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200">
+            <h4 class="font-heading font-bold text-emerald-900 mb-1">🎯 Tujuan Praktikum</h4>
+            <p class="text-slate-700">${p.tujuan}</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-amber-50/70 p-4 rounded-2xl border border-amber-200">
+              <h4 class="font-heading font-bold text-amber-900 mb-2">🛠️ Alat yang Dibutuhkan</h4>
+              <ul class="list-disc list-inside space-y-1 text-slate-700">
+                ${p.alat.map(a => `<li>${a}</li>`).join('')}
+              </ul>
+            </div>
+            <div class="bg-lime-50/70 p-4 rounded-2xl border border-lime-200">
+              <h4 class="font-heading font-bold text-lime-900 mb-2">🧺 Bahan yang Dibutuhkan</h4>
+              <ul class="list-disc list-inside space-y-1 text-slate-700">
+                ${p.bahan.map(b => `<li>${b}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border-2 border-slate-200">
+            <h4 class="font-heading font-bold text-slate-800 mb-2">👣 Langkah Kerja</h4>
+            <ol class="list-decimal list-inside space-y-2 text-slate-700">
+              ${p.langkah.map(l => `<li class="leading-relaxed">${l}</li>`).join('')}
+            </ol>
+          </div>
+
+          <div class="bg-rose-50 p-4 rounded-2xl border border-rose-300">
+            <h4 class="font-heading font-bold text-rose-800 mb-1">🦺 Aturan Keselamatan & Kebersihan</h4>
+            <p class="text-rose-900">${p.keselamatan}</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-sky-50 p-4 rounded-2xl border border-sky-200">
+              <h4 class="font-heading font-bold text-sky-900 mb-1">🔍 Lembar Pengamatan</h4>
+              <p class="text-slate-700">${p.pengamatan}</p>
+            </div>
+            <div class="bg-teal-50 p-4 rounded-2xl border border-teal-200">
+              <h4 class="font-heading font-bold text-teal-900 mb-1">✨ Hasil yang Diharapkan</h4>
+              <p class="text-slate-700">${p.hasil}</p>
+            </div>
+          </div>
+
+          <div class="bg-yellow-50 p-4 rounded-2xl border border-yellow-300">
+            <h4 class="font-heading font-bold text-yellow-900 mb-1">💭 Pertanyaan Refleksi</h4>
+            <p class="text-slate-700">${p.refleksi}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. MENU GAME (4 MINI-GAMES INTERAKTIF)
+    // =========================================================================
+    function startGame(gameNum) {
+      playClickSound();
+      [1, 2, 3, 4].forEach(n => {
+        const tab = document.getElementById(`gTab${n}`);
+        if (n === gameNum) {
+          tab.className = "btn-3d p-4 rounded-2xl text-left bg-lime-500 text-white border-2 border-lime-600";
+        } else {
+          tab.className = "btn-3d p-4 rounded-2xl text-left bg-white text-slate-700 border-2 border-lime-200";
+        }
+      });
+
+      if (gameNum === 1) initGame1();
+      if (gameNum === 2) initGame2();
+      if (gameNum === 3) initGame3();
+      if (gameNum === 4) initGame4();
+    }
+
+    // --- GAME 1: KELOMPOKKAN JENIS BUAH ---
+    const G1_ITEMS = [
+      { name: "Mangga", icon: "🥭", cat: "musiman" },
+      { name: "Pisang", icon: "🍌", cat: "sepanjang" },
+      { name: "Durian", icon: "🦔", cat: "musiman" },
+      { name: "Pepaya", icon: "🍈", cat: "sepanjang" },
+      { name: "Rambutan", icon: "🍒", cat: "musiman" },
+      { name: "Nanas", icon: "🍍", cat: "sepanjang" }
+    ];
+    let g1Index = 0, g1Score = 0;
+
+    function initGame1() {
+      g1Index = 0; g1Score = 0;
+      renderGame1();
+    }
+
+    function renderGame1() {
+      const stage = document.getElementById('gameStage');
+      if (g1Index >= G1_ITEMS.length) {
+        if (g1Score > appState.gameScores[1]) {
+          appState.gameScores[1] = g1Score;
+          saveState();
+        }
+        stage.innerHTML = `
+          <div class="text-center py-8 animate-pop">
+            <div class="text-6xl mb-3">🏆</div>
+            <h3 class="font-heading font-extrabold text-2xl text-lime-800">Game 1 Selesai!</h3>
+            <p class="text-lg font-bold text-slate-700 mt-2">Skor Akhir Kamu: <span class="text-emerald-600 text-2xl">${g1Score}</span> / 60</p>
+            <button onclick="initGame1()" class="btn-3d mt-5 bg-lime-500 hover:bg-lime-600 text-white font-bold px-6 py-3 rounded-2xl">🔄 Bermain Kembali</button>
+          </div>
+        `;
+        return;
+      }
+      const item = G1_ITEMS[g1Index];
+      stage.innerHTML = `
+        <div class="text-center max-w-xl mx-auto">
+          <div class="flex justify-between text-xs font-extrabold text-slate-500 mb-4">
+            <span>Buah ke-${g1Index + 1} dari ${G1_ITEMS.length}</span>
+            <span class="text-emerald-600">Skor: ${g1Score}</span>
+          </div>
+          <h3 class="font-heading font-bold text-lg text-slate-800 mb-4">Masukkan buah ini ke keranjang yang tepat!</h3>
+          <div class="bg-amber-50 border-2 border-amber-300 rounded-3xl p-6 mb-6 inline-block min-w-[200px] animate-float">
+            <div class="text-6xl mb-2">${item.icon}</div>
+            <div class="font-heading font-extrabold text-xl text-slate-800">${item.name}</div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <button onclick="answerGame1('musiman')" class="btn-3d p-5 rounded-2xl bg-orange-100 hover:bg-orange-200 border-2 border-orange-400 font-heading font-extrabold text-orange-900">
+              🧺 Keranjang Buah Musiman
+            </button>
+            <button onclick="answerGame1('sepanjang')" class="btn-3d p-5 rounded-2xl bg-emerald-100 hover:bg-emerald-200 border-2 border-emerald-400 font-heading font-extrabold text-emerald-900">
+              🧺 Keranjang Buah Sepanjang Tahun
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function answerGame1(choice) {
+      const item = G1_ITEMS[g1Index];
+      if (choice === item.cat) {
+        playCorrectSound();
+        g1Score += 10;
+        showToast('Benar!', `${item.name} termasuk buah ${item.cat === 'musiman' ? 'musiman' : 'sepanjang tahun'}!`, '✅');
+      } else {
+        playWrongSound();
+        showToast('Kurang Tepat!', `${item.name} sebenarnya termasuk buah ${item.cat === 'musiman' ? 'musiman' : 'sepanjang tahun'}.`, '❌');
+      }
+      g1Index++;
+      renderGame1();
+    }
+
+    // --- GAME 2: PILIH PRODUK PANGAN ATAU NONPANGAN ---
+    const G2_ITEMS = [
+      { name: "Salad Buah Yogurt", icon: "🥗", type: "pangan" },
+      { name: "Kompos Kulit Pisang", icon: "🌱", type: "nonpangan" },
+      { name: "Pewarna Alami Kulit Buah Naga", icon: "🎨", type: "nonpangan" },
+      { name: "Keripik Nangka Renyah", icon: "🍘", type: "pangan" },
+      { name: "Pengharum Kulit Jeruk Kering", icon: "🌸", type: "nonpangan" },
+      { name: "Selai Stroberi Oles Roti", icon: "🍓", type: "pangan" }
+    ];
+    let g2Index = 0, g2Score = 0;
+
+    function initGame2() {
+      g2Index = 0; g2Score = 0;
+      renderGame2();
+    }
+
+    function renderGame2() {
+      const stage = document.getElementById('gameStage');
+      if (g2Index >= G2_ITEMS.length) {
+        if (g2Score > appState.gameScores[2]) {
+          appState.gameScores[2] = g2Score;
+          saveState();
+        }
+        stage.innerHTML = `
+          <div class="text-center py-8 animate-pop">
+            <div class="text-6xl mb-3">🌟</div>
+            <h3 class="font-heading font-extrabold text-2xl text-lime-800">Game 2 Selesai!</h3>
+            <p class="text-lg font-bold text-slate-700 mt-2">Skor Akhir Kamu: <span class="text-emerald-600 text-2xl">${g2Score}</span> / 60</p>
+            <button onclick="initGame2()" class="btn-3d mt-5 bg-lime-500 hover:bg-lime-600 text-white font-bold px-6 py-3 rounded-2xl">🔄 Bermain Kembali</button>
+          </div>
+        `;
+        return;
+      }
+      const item = G2_ITEMS[g2Index];
+      stage.innerHTML = `
+        <div class="text-center max-w-xl mx-auto">
+          <div class="flex justify-between text-xs font-extrabold text-slate-500 mb-4">
+            <span>Produk ke-${g2Index + 1} dari ${G2_ITEMS.length}</span>
+            <span class="text-emerald-600">Skor: ${g2Score}</span>
+          </div>
+          <h3 class="font-heading font-bold text-lg text-slate-800 mb-4">Termasuk kategori produk apakah hasil olahan ini?</h3>
+          <div class="bg-sky-50 border-2 border-sky-300 rounded-3xl p-6 mb-6 inline-block min-w-[240px]">
+            <div class="text-6xl mb-2">${item.icon}</div>
+            <div class="font-heading font-extrabold text-xl text-slate-800">${item.name}</div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <button onclick="answerGame2('pangan')" class="btn-3d p-5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-heading font-extrabold">
+              🍽️ Produk PANGAN
+            </button>
+            <button onclick="answerGame2('nonpangan')" class="btn-3d p-5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-heading font-extrabold">
+              ♻️ Produk NONPANGAN
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function answerGame2(choice) {
+      const item = G2_ITEMS[g2Index];
+      if (choice === item.type) {
+        playCorrectSound();
+        g2Score += 10;
+        showToast('Tepat Sekali!', `${item.name} adalah produk ${item.type.toUpperCase()}!`, '🎉');
+      } else {
+        playWrongSound();
+        showToast('Salah Pilih!', `${item.name} termasuk produk ${item.type.toUpperCase()}.`, '❌');
+      }
+      g2Index++;
+      renderGame2();
+    }
+
+    // --- GAME 3: SUSUN URUTAN PROSES PENGOLAHAN ---
+    const G3_STEPS = [
+      { order: 1, text: "1. Pemilihan & Pencucian Buah Segar" },
+      { order: 2, text: "2. Pengupasan Kulit & Pemotongan Buah" },
+      { order: 3, text: "3. Pemrosesan (Blending / Pemasakan)" },
+      { order: 4, text: "4. Pengemasan & Pemberian Label Produk" }
+    ];
+    let g3Progress = 0, g3Score = 40;
+
+    function initGame3() {
+      g3Progress = 0;
+      g3Score = 40;
+      const shuffled = [...G3_STEPS].sort(() => Math.random() - 0.5);
+      const stage = document.getElementById('gameStage');
+      stage.innerHTML = `
+        <div class="max-w-xl mx-auto">
+          <div class="flex justify-between text-xs font-extrabold text-slate-500 mb-3">
+            <span>Klik tahapan dari urutan pertama hingga terakhir!</span>
+            <span id="g3ScoreDisplay" class="text-emerald-600">Skor: 40</span>
+          </div>
+          <h3 class="font-heading font-bold text-lg text-slate-800 mb-4 text-center">Susun Alur Umum Pengolahan Buah</h3>
+          <div class="space-y-3" id="g3Buttons">
+            ${shuffled.map(s => `
+              <button onclick="pickGame3(${s.order}, this)" class="btn-3d w-full p-4 rounded-2xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 font-bold text-left text-slate-800">
+                ${s.text.replace(/^\d+\.\s/, '🔹 ')}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function pickGame3(order, btn) {
+      if (order === g3Progress + 1) {
+        playCorrectSound();
+        g3Progress = order;
+        btn.className = "w-full p-4 rounded-2xl bg-emerald-500 text-white border-2 border-emerald-600 font-bold text-left";
+        btn.disabled = true;
+        btn.textContent = `✅ Urutan ke-${order}: ` + btn.textContent.replace('🔹 ', '');
+
+        if (g3Progress === 4) {
+          if (g3Score > appState.gameScores[3]) {
+            appState.gameScores[3] = g3Score;
+            saveState();
+          }
+          setTimeout(() => {
+            document.getElementById('gameStage').innerHTML = `
+              <div class="text-center py-8 animate-pop">
+                <div class="text-6xl mb-3">🏅</div>
+                <h3 class="font-heading font-extrabold text-2xl text-lime-800">Urutan Proses Sempurna!</h3>
+                <p class="text-lg font-bold text-slate-700 mt-2">Skor Kamu: <span class="text-emerald-600 text-2xl">${g3Score}</span> / 40</p>
+                <button onclick="initGame3()" class="btn-3d mt-5 bg-lime-500 hover:bg-lime-600 text-white font-bold px-6 py-3 rounded-2xl">🔄 Bermain Kembali</button>
+              </div>
+            `;
+          }, 500);
+        }
+      } else {
+        playWrongSound();
+        g3Score = Math.max(10, g3Score - 5);
+        document.getElementById('g3ScoreDisplay').textContent = `Skor: ${g3Score}`;
+        showToast('Urutan Belum Pas', 'Coba ingat kembali langkah awal sebelum memproses buah!', '⚠️');
+      }
+    }
+
+    // --- GAME 4: KUIS CEPAT SEPUTAR BUAH ---
+    const G4_QUESTIONS = [
+      { q: "Vitamin yang paling banyak terdapat pada jeruk dan jambu biji merah adalah...", opts: ["Vitamin C", "Vitamin D", "Vitamin K"], ans: 0 },
+      { q: "Zat alami pada kulit buah naga merah yang dapat dijadikan pewarna alami disebut...", opts: ["Klorofil", "Antosianin", "Karoten"], ans: 1 },
+      { q: "Teknik menggoreng keripik buah pada suhu rendah agar tidak gosong adalah...", opts: ["Boiling", "Steaming", "Vacuum Frying"], ans: 2 },
+      { q: "Aktivator mikroorganisme yang sering dipakai membuat kompos kulit buah adalah...", opts: ["EM4", "Pewarna tekstil", "Soda kue"], ans: 0 },
+      { q: "Kemasan plastik yang aman untuk makanan dan minuman disebut...", opts: ["Non-food grade", "Food grade", "Limbah B3"], ans: 1 }
+    ];
+    let g4Idx = 0, g4Score = 0;
+
+    function initGame4() {
+      g4Idx = 0; g4Score = 0;
+      renderGame4();
+    }
+
+    function renderGame4() {
+      const stage = document.getElementById('gameStage');
+      if (g4Idx >= G4_QUESTIONS.length) {
+        if (g4Score > appState.gameScores[4]) {
+          appState.gameScores[4] = g4Score;
+          saveState();
+        }
+        stage.innerHTML = `
+          <div class="text-center py-8 animate-pop">
+            <div class="text-6xl mb-3">⚡</div>
+            <h3 class="font-heading font-extrabold text-2xl text-lime-800">Kuis Cepat Selesai!</h3>
+            <p class="text-lg font-bold text-slate-700 mt-2">Skor Akhir: <span class="text-emerald-600 text-2xl">${g4Score}</span> / 100</p>
+            <button onclick="initGame4()" class="btn-3d mt-5 bg-lime-500 hover:bg-lime-600 text-white font-bold px-6 py-3 rounded-2xl">🔄 Main Lagi</button>
+          </div>
+        `;
+        return;
+      }
+      const item = G4_QUESTIONS[g4Idx];
+      stage.innerHTML = `
+        <div class="max-w-xl mx-auto">
+          <div class="flex justify-between text-xs font-extrabold text-slate-500 mb-4">
+            <span>Pertanyaan ${g4Idx + 1} dari ${G4_QUESTIONS.length}</span>
+            <span class="text-emerald-600">Skor: ${g4Score}</span>
+          </div>
+          <div class="bg-lime-50 border-2 border-lime-300 rounded-2xl p-5 mb-5">
+            <p class="font-heading font-bold text-base sm:text-lg text-slate-800">${item.q}</p>
+          </div>
+          <div class="space-y-2.5">
+            ${item.opts.map((opt, idx) => `
+              <button onclick="answerGame4(${idx})" class="btn-3d w-full p-4 rounded-2xl bg-white hover:bg-amber-50 border-2 border-slate-200 font-bold text-left text-slate-800">
+                ${String.fromCharCode(65 + idx)}. ${opt}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function answerGame4(idx) {
+      const item = G4_QUESTIONS[g4Idx];
+      if (idx === item.ans) {
+        playCorrectSound();
+        g4Score += 20;
+        showToast('Benar!', 'Jawabanmu tepat sekali!', '⚡');
+      } else {
+        playWrongSound();
+        showToast('Kurang Tepat', `Jawaban yang benar: ${item.opts[item.ans]}`, '❌');
+      }
+      g4Idx++;
+      renderGame4();
+    }
+
+    // =========================================================================
+    // 8. MENU LKPD DIGITAL (SAVE & PRINT)
+    // =========================================================================
+    function saveLKPD() {
+      const form = document.getElementById('lkpdForm');
+      const formData = new FormData(form);
+      const dataObj = {};
+      formData.forEach((val, key) => { dataObj[key] = val; });
+
+      localStorage.setItem('pob_lkpd_v1', JSON.stringify(dataObj));
+      if (dataObj.nama && dataObj.nama.trim().length > 0) {
+        appState.lkpdFilled = true;
+        saveState();
+      }
+      playCorrectSound();
+      showToast('LKPD Tersimpan!', 'Jawaban LKPD berhasil disimpan di perangkat ini. Kamu juga bisa mencetaknya ke PDF.', '💾');
+    }
+
+    function loadLKPD() {
+      const saved = JSON.parse(localStorage.getItem('pob_lkpd_v1') || '{}');
+      const form = document.getElementById('lkpdForm');
+      Object.keys(saved).forEach(key => {
+        if (form.elements[key]) {
+          form.elements[key].value = saved[key];
+        }
+      });
+    }
+
+    function clearLKPD() {
+      localStorage.removeItem('pob_lkpd_v1');
+      document.getElementById('lkpdForm').reset();
+      appState.lkpdFilled = false;
+      saveState();
+      showToast('LKPD Direset', 'Semua kolom isian LKPD telah dikosongkan.', '🗑️');
+    }
+
+    // =========================================================================
+    // 9. MENU EVALUASI (20 SOAL: 15 PG, 3 B/S, 2 STUDI KASUS)
+    // =========================================================================
+    const EVAL_QUESTIONS = [
+      // 15 Pilihan Ganda
+      { type: 'PG', q: "Bagian tumbuhan yang berkembang dari bunga, membungkus biji, dan memiliki kadar air tinggi disebut...", opts: ["Umbi", "Buah", "Rimpang", "Serealia"], ans: 1, exp: "Buah berkembang dari bakal buah pada bunga dan umumnya memiliki kadar air tinggi." },
+      { type: 'PG', q: "Berikut ini yang merupakan contoh buah yang berbuah sepanjang tahun di Indonesia adalah...", opts: ["Durian dan Rambutan", "Mangga dan Duku", "Pisang dan Pepaya", "Manggis dan Leci"], ans: 2, exp: "Pisang dan pepaya merupakan buah tidak bermusim (tersedia sepanjang tahun)." },
+      { type: 'PG', q: "Kandungan serat pangan pada buah seperti pepaya dan apel sangat bermanfaat bagi tubuh untuk...", opts: ["Melancarkan sistem pencernaan", "Meningkatkan tekanan darah", "Membuat cepat mengantuk", "Menggantikan fungsi air putih"], ans: 0, exp: "Serat pangan membantu pergerakan usus sehingga mencegah sembelit dan melancarkan pencernaan." },
+      { type: 'PG', q: "Tujuan utama dilakukannya pengolahan bahan pangan dari buah segar adalah...", opts: ["Mengurangi nilai gizi buah", "Memperpanjang masa simpan dan meningkatkan nilai jual", "Membuat buah cepat membusuk", "Menghilangkan seluruh warna alami buah"], ans: 1, exp: "Buah segar mudah rusak; pengolahan memperpanjang umur simpan dan meningkatkan nilai ekonomis." },
+      { type: 'PG', q: "Teknik pengolahan dengan cara merebus buah dalam larutan gula pekat hingga meresap disebut pembuatan...", opts: ["Keripik buah", "Manisan buah", "Jus buah", "Salad buah"], ans: 1, exp: "Manisan buah dibuat dengan merendam atau merebus buah dalam larutan gula pekat sebagai pengawet alami." },
+      { type: 'PG', q: "Produk olahan buah berupa bubur buah yang dimasak bersama gula dan asam sitrat hingga mengental untuk olesan roti adalah...", opts: ["Selai buah", "Salad buah", "Keripik buah", "Es buah"], ans: 0, exp: "Selai buah memiliki tekstur kental mengilap hasil pemanasan daging buah dan gula." },
+      { type: 'PG', q: "Berikut ini yang merupakan produk pengolahan NONPANGAN dari buah adalah...", opts: ["Jus mangga botol", "Keripik pisang cokelat", "Pupuk kompos dari kulit buah", "Salad buah keju"], ans: 2, exp: "Pupuk kompos bukan untuk dikonsumsi (nonpangan), melainkan untuk menyuburkan tanaman." },
+      { type: 'PG', q: "Kulit buah naga merah berpotensi diolah menjadi pewarna alami karena mengandung pigmen...", opts: ["Klorofil", "Antosianin", "Kurkumin", "Kafein"], ans: 1, exp: "Antosianin memberikan warna merah keunguan alami pada kulit dan daging buah naga." },
+      { type: 'PG', q: "Kulit jeruk yang dikeringkan dapat dimanfaatkan sebagai pengharum ruangan alami karena mengandung...", opts: ["Minyak atsiri", "Asam sulfat", "Zat kapur", "Gula rafinasi"], ans: 0, exp: "Minyak atsiri pada kulit jeruk menghasilkan aroma segar alami." },
+      { type: 'PG', q: "Pisau yang paling dianjurkan untuk mengupas dan memotong buah agar tidak berkarat dan higienis adalah pisau berbahan...", opts: ["Besi biasa", "Stainless steel (baja tahan karat)", "Kayu lunak", "Kaca tipis"], ans: 1, exp: "Stainless steel tahan karat sehingga aman dan higienis untuk bahan pangan asam seperti buah." },
+      { type: 'PG', q: "Tindakan keselamatan kerja (K3) yang benar saat menggunakan blender listrik adalah...", opts: ["Memasukkan sendok saat blender berputar", "Memastikan tangan kering saat mencolokkan kabel listrik", "Menyalakan blender tanpa menutup wadahnya", "Menarik kabel dengan paksa saat basah"], ans: 1, exp: "Air menghantarkan listrik; tangan harus kering saat menyentuh stopkontak." },
+      { type: 'PG', q: "Informasi penting yang wajib dicantumkan pada label kemasan produk olahan buah adalah...", opts: ["Nama produk, komposisi bahan, dan tanggal kedaluwarsa", "Nomor sepatu pembuat", "Judul lagu favorit kelompok", "Harga beli peralatan dapur"], ans: 0, exp: "Label berfungsi memberi informasi jujur kepada konsumen mengenai identitas dan keamanan produk." },
+      { type: 'PG', q: "Teknik menggoreng irisan buah (seperti nangka atau apel) menggunakan mesin hampa udara bersuhu rendah disebut...", opts: ["Deep frying", "Vacuum frying", "Boiling", "Steaming"], ans: 1, exp: "Vacuum frying menggoreng pada tekanan rendah sehingga buah renyah tanpa gosong." },
+      { type: 'PG', q: "Mengolah limbah kulit buah sekolah menjadi kompos dan eco-enzyme merupakan penerapan prinsip...", opts: ["Pemborosan energi", "Kepedulian lingkungan dan zero waste", "Pencemaran tanah", "Penggunaan bahan sintetis"], ans: 1, exp: "Zero waste mengurangi timbunan sampah organik dan mengubahnya menjadi produk bermanfaat." },
+      { type: 'PG', q: "Saat membuat salad buah, potongan apel sering berubah warna menjadi kecokelatan (pencokelatan enzimatis). Cara mencegahnya adalah...", opts: ["Merendam sebentar dalam air berperasan jeruk lemon/garam tipis", "Menjemurnya di bawah terik matahari", "Merebusnya hingga hancur", "Menaburkan tepung terigu"], ans: 0, exp: "Asam dari perasan lemon menghambat reaksi oksidasi penyebab warna cokelat pada apel." },
+
+      // 3 Benar atau Salah
+      { type: 'BS', q: "BENAR atau SALAH: Buah musiman adalah buah yang dapat dipanen setiap hari sepanjang tahun tanpa mengenal musim.", opts: ["Benar", "Salah"], ans: 1, exp: "SALAH. Buah yang tersedia sepanjang tahun disebut buah tidak bermusim (seperti pisang dan pepaya)." },
+      { type: 'BS', q: "BENAR atau SALAH: Mencuci buah di bawah air mengalir sebelum dikupas bertujuan menghilangkan kotoran dan sisa pestisida.", opts: ["Benar", "Salah"], ans: 0, exp: "BENAR. Mencuci buah sebelum dikupas mencegah kotoran di kulit berpindah ke daging buah saat dipotong." },
+      { type: 'BS', q: "BENAR atau SALAH: Semua bagian kulit buah hanya boleh dibuang ke tempat sampah karena tidak memiliki manfaat sama sekali.", opts: ["Benar", "Salah"], ans: 1, exp: "SALAH. Kulit buah dapat diolah menjadi produk nonpangan seperti kompos, pewarna alami, dan pengharum." },
+
+      // 2 Studi Kasus Singkat
+      { type: 'SK', q: "STUDI KASUS 1: Di desa sekitar SMPN Satu Atap 3 Kalianda sedang terjadi panen raya pisang kepok sehingga harga pisang segar turun drastis dan banyak yang terbuang membusuk. Solusi pengolahan yang paling tepat dilakukan siswa adalah...", opts: ["Membiarkan pisang membusuk di kebun", "Mengolah pisang menjadi keripik pisang aneka rasa berlabel menarik agar tahan lama dan bernilai jual tinggi", "Membuang seluruh pisang ke sungai", "Menyimpan pisang segar di ruang terbuka selama 3 bulan"], ans: 1, exp: "Mengolah pisang menjadi keripik memperpanjang masa simpan dan meningkatkan nilai ekonomi saat panen raya." },
+      { type: 'SK', q: "STUDI KASUS 2: Kelompok Budi selesai mempraktikkan pembuatan jus buah naga dan menyisakan banyak kulit buah naga merah di meja kerja. Agar ramah lingkungan dan kreatif, tindakan terbaik kelompok Budi adalah...", opts: ["Meninggalkan kulit buah di meja kelas", "Membuang kulit buah ke selokan sekolah", "Memanfaatkan kulit buah naga untuk praktik ekstrak pewarna alami atau mencacahnya menjadi bahan pupuk kompos", "Membakar kulit buah basah di dalam kelas"], ans: 2, exp: "Limbah kulit buah naga kaya pigmen antosianin untuk pewarna alami dan juga bahan organik yang baik untuk kompos." }
+    ];
+
+    let activeEvalQuestions = [];
+    let evalIndex = 0;
+    let userEvalAnswers = [];
+
+    function renderEvalIntro() {
+      const container = document.getElementById('evalContainer');
+      const bestText = appState.evalBestScore !== null ? `<p class="text-sm font-bold text-emerald-700 mt-2">Skor Terbaikmu Sebelumnya: ${appState.evalBestScore}</p>` : '';
+      container.innerHTML = `
+        <div class="text-center max-w-2xl mx-auto py-4">
+          <div class="text-6xl mb-3">📝🎯</div>
+          <h3 class="font-heading font-extrabold text-2xl text-slate-800">Siap Menguji Pemahamanmu?</h3>
+          <p class="text-sm sm:text-base text-slate-600 mt-2">
+            Evaluasi ini terdiri dari <strong>20 soal interaktif</strong> (15 Pilihan Ganda, 3 Benar/Salah, dan 2 Studi Kasus Singkat). Urutan soal akan diacak secara otomatis.
+          </p>
+          ${bestText}
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 my-6 text-xs font-bold">
+            <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200 text-emerald-800">90–100: Sangat Baik</div>
+            <div class="bg-sky-50 p-2.5 rounded-xl border border-sky-200 text-sky-800">80–89: Baik</div>
+            <div class="bg-amber-50 p-2.5 rounded-xl border border-amber-200 text-amber-800">70–79: Cukup</div>
+            <div class="bg-rose-50 p-2.5 rounded-xl border border-rose-200 text-rose-800">&lt; 70: Perlu Bimbingan</div>
+          </div>
+          <button onclick="startEvaluation()" class="btn-3d bg-gradient-to-r from-amber-400 to-orange-500 text-white font-heading font-extrabold text-lg px-8 py-3.5 rounded-2xl shadow-lg">
+            🚀 Mulai Evaluasi Sekarang
+          </button>
+        </div>
+      `;
+    }
+
+    function startEvaluation() {
+      playClickSound();
+      // Shuffle questions
+      activeEvalQuestions = [...EVAL_QUESTIONS].sort(() => Math.random() - 0.5);
+      evalIndex = 0;
+      userEvalAnswers = [];
+      renderEvalQuestion();
+    }
+
+    function renderEvalQuestion() {
+      const container = document.getElementById('evalContainer');
+      if (evalIndex >= activeEvalQuestions.length) {
+        finishEvaluation();
+        return;
+      }
+
+      const item = activeEvalQuestions[evalIndex];
+      const badgeType = item.type === 'PG' ? 'Pilihan Ganda' : item.type === 'BS' ? 'Benar / Salah' : 'Studi Kasus';
+      const pct = Math.round(((evalIndex) / activeEvalQuestions.length) * 100);
+
+      container.innerHTML = `
+        <div class="max-w-3xl mx-auto">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="bg-yellow-200 text-yellow-900 text-xs font-extrabold px-3 py-1 rounded-full">
+              Soal ${evalIndex + 1} dari ${activeEvalQuestions.length} • ${badgeType}
+            </span>
+            <button onclick="speakText(activeEvalQuestions[evalIndex].q)" class="btn-3d bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-xl">
+              🔊 Bacakan Soal
+            </button>
+          </div>
+
+          <div class="w-full bg-slate-100 h-2.5 rounded-full mb-5 overflow-hidden">
+            <div class="bg-amber-400 h-full transition-all" style="width: ${pct}%"></div>
+          </div>
+
+          <div class="bg-amber-50/70 border-2 border-amber-200 rounded-2xl p-5 mb-5">
+            <p class="font-heading font-bold text-base sm:text-lg text-slate-800 leading-relaxed">${item.q}</p>
+          </div>
+
+          <div class="space-y-2.5">
+            ${item.opts.map((opt, idx) => `
+              <button onclick="submitEvalAnswer(${idx})" class="btn-3d w-full p-4 rounded-2xl bg-white hover:bg-emerald-50 border-2 border-slate-200 hover:border-emerald-400 font-bold text-left text-sm sm:text-base text-slate-800 flex items-center gap-3">
+                <span class="w-8 h-8 rounded-full bg-amber-100 text-amber-900 flex items-center justify-center font-extrabold flex-shrink-0">
+                  ${item.type === 'BS' ? (idx === 0 ? 'B' : 'S') : String.fromCharCode(65 + idx)}
+                </span>
+                <span>${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function submitEvalAnswer(chosenIdx) {
+      const item = activeEvalQuestions[evalIndex];
+      const isCorrect = chosenIdx === item.ans;
+      if (isCorrect) playCorrectSound(); else playWrongSound();
+
+      userEvalAnswers.push({
+        question: item,
+        chosen: chosenIdx,
+        isCorrect
+      });
+
+      evalIndex++;
+      renderEvalQuestion();
+    }
+
+    function finishEvaluation() {
+      const correctCount = userEvalAnswers.filter(a => a.isCorrect).length;
+      const score = Math.round((correctCount / activeEvalQuestions.length) * 100);
+
+      if (appState.evalBestScore === null || score > appState.evalBestScore) {
+        appState.evalBestScore = score;
+        saveState();
+      }
+
+      let category = "";
+      let catColor = "";
+      let emoji = "";
+      if (score >= 90) {
+        category = "Sangat Baik";
+        catColor = "bg-emerald-100 text-emerald-800 border-emerald-400";
+        emoji = "🏆";
+      } else if (score >= 80) {
+        category = "Baik";
+        catColor = "bg-sky-100 text-sky-800 border-sky-400";
+        emoji = "🌟";
+      } else if (score >= 70) {
+        category = "Cukup";
+        catColor = "bg-amber-100 text-amber-800 border-amber-400";
+        emoji = "👍";
+      } else {
+        category = "Perlu Bimbingan";
+        catColor = "bg-rose-100 text-rose-800 border-rose-400";
+        emoji = "📚";
+      }
+
+      speakText(`Evaluasi selesai! Nilai kamu adalah ${score} dengan kategori ${category}.`);
+
+      const container = document.getElementById('evalContainer');
+      container.innerHTML = `
+        <div class="max-w-3xl mx-auto">
+          <div class="text-center bg-gradient-to-br from-emerald-50 to-amber-50 border-2 border-emerald-300 rounded-3xl p-6 mb-6">
+            <div class="text-6xl mb-2">${emoji}</div>
+            <h3 class="font-heading font-extrabold text-2xl text-slate-800">Hasil Evaluasi Belajar</h3>
+            <div class="font-heading font-black text-5xl text-emerald-700 my-2">${score}</div>
+            <span class="inline-block px-4 py-1.5 rounded-full border-2 font-extrabold text-sm ${catColor}">
+              Predikat: ${category}
+            </span>
+            <p class="text-xs sm:text-sm text-slate-600 mt-3">
+              Jawaban Benar: <strong>${correctCount}</strong> dari <strong>${activeEvalQuestions.length}</strong> soal
+            </p>
+            <div class="mt-5 flex flex-wrap justify-center gap-3">
+              <button onclick="startEvaluation()" class="btn-3d bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-5 py-2.5 rounded-xl text-sm">
+                🔄 Ulangi Evaluasi
+              </button>
+              <button onclick="navigateTo('penghargaan')" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-5 py-2.5 rounded-xl text-sm">
+                🏆 Cek Lencana Penghargaan
+              </button>
+            </div>
+          </div>
+
+          <h4 class="font-heading font-extrabold text-lg text-slate-800 mb-3">📋 Pembahasan Singkat Jawaban:</h4>
+          <div class="space-y-3 max-h-[55vh] overflow-y-auto pr-1">
+            ${userEvalAnswers.map((ans, idx) => `
+              <div class="p-4 rounded-2xl border-2 ${ans.isCorrect ? 'border-emerald-300 bg-emerald-50/50' : 'border-rose-300 bg-rose-50/50'} text-xs sm:text-sm">
+                <div class="font-bold text-slate-800 mb-1">${idx + 1}. ${ans.question.q}</div>
+                <div class="${ans.isCorrect ? 'text-emerald-700' : 'text-rose-700'} font-bold">
+                  ${ans.isCorrect ? '✅ Jawabanmu Benar:' : '❌ Jawabanmu:'} ${ans.question.opts[ans.chosen]}
+                </div>
+                ${!ans.isCorrect ? `<div class="text-emerald-800 font-bold mt-0.5">✔️ Jawaban Tepat: ${ans.question.opts[ans.question.ans]}</div>` : ''}
+                <div class="text-slate-600 mt-1.5 bg-white/80 p-2 rounded-xl border border-slate-200">
+                  <strong>Pembahasan:</strong> ${ans.question.exp}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. MENU PENGHARGAAN (5 LENCANA DIGITAL)
+    // =========================================================================
+    function getBadgesStatus() {
+      const b1 = appState.readChapters.length >= 6; // Penjelajah Buah
+      const b2 = appState.simCompleted[1] && appState.simCompleted[2] && appState.simCompleted[3]; // Ahli Pengolahan
+      const b3 = appState.gameScores[1] > 0 && appState.gameScores[2] > 0 && appState.gameScores[3] > 0 && appState.gameScores[4] > 0; // Master Game
+      const b4 = appState.lkpdFilled; // Praktisi Muda
+      const b5 = appState.evalBestScore !== null && appState.evalBestScore >= 70; // Bintang Prakarya
+
+      return [
+        {
+          id: 'penjelajah',
+          title: 'Penjelajah Buah',
+          icon: '🧭',
+          desc: 'Membaca minimal 6 bab materi pada menu Materi.',
+          progress: `${Math.min(appState.readChapters.length, 6)}/6 Bab`,
+          unlocked: b1
+        },
+        {
+          id: 'ahli',
+          title: 'Ahli Pengolahan',
+          icon: '🧪',
+          desc: 'Menyelesaikan seluruh (3) simulasi pengolahan buah.',
+          progress: `${Object.values(appState.simCompleted).filter(Boolean).length}/3 Simulasi`,
+          unlocked: b2
+        },
+        {
+          id: 'master',
+          title: 'Master Game',
+          icon: '🎮',
+          desc: 'Memainkan dan meraih skor pada semua (4) mini-game.',
+          progress: `${Object.values(appState.gameScores).filter(s => s > 0).length}/4 Game`,
+          unlocked: b3
+        },
+        {
+          id: 'praktisi',
+          title: 'Praktisi Muda',
+          icon: '🧑‍🍳',
+          desc: 'Mengisi dan menyimpan LKPD Digital Prakarya.',
+          progress: b4 ? 'Tersimpan' : 'Belum Diisi',
+          unlocked: b4
+        },
+        {
+          id: 'bintang',
+          title: 'Bintang Prakarya',
+          icon: '🌟',
+          desc: 'Meraih nilai Evaluasi minimal 70 (Tuntas KKM).',
+          progress: appState.evalBestScore !== null ? `Nilai: ${appState.evalBestScore}` : 'Belum Tes',
+          unlocked: b5
+        }
+      ];
+    }
+
+    function renderBadges() {
+      const badges = getBadgesStatus();
+      const unlockedCount = badges.filter(b => b.unlocked).length;
+      document.getElementById('badgeSummaryCount').textContent = `${unlockedCount} / 5`;
+
+      document.getElementById('badgesGrid').innerHTML = badges.map(b => `
+        <div class="rounded-3xl p-6 border-4 transition ${
+          b.unlocked
+            ? 'bg-gradient-to-b from-yellow-50 to-amber-100 border-amber-400 shadow-lg'
+            : 'bg-slate-100/80 border-slate-200 opacity-75'
+        } text-center flex flex-col items-center justify-between">
+          <div>
+            <div class="w-20 h-20 mx-auto rounded-full flex items-center justify-center text-4xl mb-3 shadow-inner ${
+              b.unlocked ? 'bg-amber-400 animate-float' : 'bg-slate-300 grayscale'
+            }">
+              ${b.icon}
+            </div>
+            <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-3 py-0.5 rounded-full mb-2 ${
+              b.unlocked ? 'bg-emerald-500 text-white' : 'bg-slate-300 text-slate-600'
+            }">
+              ${b.unlocked ? 'TERBUKA ✅' : 'TERKUNCI 🔒'}
+            </span>
+            <h4 class="font-heading font-extrabold text-xl text-slate-800">${b.title}</h4>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1.5">${b.desc}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-black/10 w-full text-xs font-extrabold ${
+            b.unlocked ? 'text-emerald-800' : 'text-slate-500'
+          }">
+            Syarat: ${b.progress}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 11. DASHBOARD & PROGRESS SYNCHRONIZATION
+    // =========================================================================
+    function updateDashboardStats() {
+      // Materi
+      const readCount = appState.readChapters.length;
+      const mStat = document.getElementById('materiStatusMenu');
+      if (mStat) mStat.textContent = `${readCount}/12 Bab Dibaca`;
+
+      // Simulasi
+      const simCount = Object.values(appState.simCompleted).filter(Boolean).length;
+      const sStat = document.getElementById('simStatusMenu');
+      if (sStat) sStat.textContent = `${simCount}/3 Simulasi Selesai`;
+
+      // Game
+      const gamePlayed = Object.values(appState.gameScores).filter(s => s > 0).length;
+      const gStat = document.getElementById('gameStatusMenu');
+      if (gStat) gStat.textContent = `${gamePlayed}/4 Game Selesai`;
+      [1, 2, 3, 4].forEach(n => {
+        const el = document.getElementById(`gScore${n}`);
+        if (el) el.textContent = `Skor Terbaik: ${appState.gameScores[n]}`;
+      });
+
+      // LKPD
+      const lStat = document.getElementById('lkpdStatusMenu');
+      if (lStat) lStat.textContent = appState.lkpdFilled ? 'Sudah Diisi ✅' : 'Belum Diisi';
+
+      // Evaluasi
+      const eStat = document.getElementById('evalStatusMenu');
+      if (eStat) eStat.textContent = appState.evalBestScore !== null ? `Nilai Terbaik: ${appState.evalBestScore}` : 'Belum Dikerjakan';
+
+      // Badges
+      const badges = getBadgesStatus();
+      const unlockedCount = badges.filter(b => b.unlocked).length;
+      const bMenu = document.getElementById('badgeStatusMenu');
+      const bHead = document.getElementById('badgeCountHeader');
+      if (bMenu) bMenu.textContent = `${unlockedCount}/5 Lencana`;
+      if (bHead) bHead.textContent = `${unlockedCount}/5`;
+
+      // Overall Progress Percentage
+      const totalPoints = (readCount / 12) * 25 +
+                          (simCount / 3) * 20 +
+                          (gamePlayed / 4) * 20 +
+                          (appState.lkpdFilled ? 15 : 0) +
+                          (appState.evalBestScore !== null ? 20 : 0);
+      const pct = Math.min(100, Math.round(totalPoints));
+      const pText = document.getElementById('menuProgressText');
+      const pBar = document.getElementById('menuProgressBar');
+      if (pText) pText.textContent = `${pct}%`;
+      if (pBar) pBar.style.width = `${pct}%`;
+    }
+
+    // Initialize UI on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      updateAudioButtonsUI();
+      updateDashboardStats();
+    });
+  </script>
+</body>
+</html>
